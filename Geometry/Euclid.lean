@@ -1,4 +1,10 @@
-/-
+import Geometry.Basic
+import Geometry.Prop2
+import Geometry.Prop3
+import Geometry.Prop7
+import Geometry.Prop9
+
+/-!
   Euclid's Elements, Book I — formalization in Lean 4 + mathlib.
 
   This module collects machine-checked proofs of the first propositions
@@ -29,12 +35,6 @@
   cd ~/Projects/lean-geometry && lake build
   ```
 -/
-
-import Geometry.Basic
-import Geometry.Prop2
-import Geometry.Prop3
-import Geometry.Prop7
-import Geometry.Prop9
 
 namespace Geometry.Euclid
 

@@ -1,3 +1,8 @@
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.LinearAlgebra.AffineSpace.Combination
+import Mathlib.Analysis.Convex.Between
+
 /-!
   Euclid's Elements, Book I, Proposition 3
   "Given two unequal straight lines, to cut off from the greater a straight line
@@ -5,11 +10,6 @@
 
   Author: Warren Wong
 -/
-
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.LinearAlgebra.AffineSpace.Combination
-import Mathlib.Analysis.Convex.Between
 
 open Real
 

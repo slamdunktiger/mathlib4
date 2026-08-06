@@ -1,3 +1,6 @@
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
 /-!
   Euclid's Elements, Book I, Proposition 1
   "On a given finite straight line, to construct an equilateral triangle."
@@ -13,9 +16,6 @@
 
   Author: Warren Wong
 -/
-
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 open Real
 

@@ -1,3 +1,6 @@
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
 /-!
   Euclid's Elements, Book I, Proposition 7
   "On the same base and on the same side, two straight lines cannot be
@@ -8,9 +11,6 @@
 
   Author: Warren Wong
 -/
-
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 open Real
 open scoped InnerProductSpace

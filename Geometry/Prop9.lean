@@ -1,3 +1,6 @@
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+
 /-!
   Euclid's Elements, Book I, Proposition 9
   "To bisect a given rectilinear angle."
@@ -18,9 +21,6 @@
 
   Author: Warren Wong
 -/
-
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 open Real
 open scoped InnerProductSpace
