@@ -97,30 +97,6 @@ theorem regularPentagon_diagonal_over_side (R : ℝ) (hR : 0 < R) :
   rw [cos_pi_div_five]
   ring
 
-/-- Helper: chord length from vertex 0 to vertex k. -/
-lemma regularPolygon_chord_to_zero (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R) (k : ℕ) (hk_pos : 0 < k) (hk_lt_n : k < n) :
-    ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ = 2 * R * Real.sin (Real.pi * k / n) := by
-  -- Follow the exact pattern from regularPolygon_side_eq
-  unfold regularPolygonVertex
-  simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-  norm_cast
-  rw [← mul_one (↑R : ℂ)]
-  nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
-  rw [← mul_sub]
-  rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
-  have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * k / n) := by
-    apply Real.sin_nonneg_of_mem_Icc
-    constructor
-    · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
-    · have h_le : (k : ℕ) ≤ n := Nat.le_of_lt hk_lt_n
-      exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
-          (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr h_le) Real.pi_nonneg)
-  rw [norm_mul]
-  field_simp
-  rw [norm_of_nonneg h_sin_nonneg, Complex.norm_real, norm_of_nonneg hR]
-  rw [norm_one (α := ℂ), norm_ofNat]
-  ring
-
 /-- The length of the chord joining two vertices `i < j` of a regular `n`-gon
 inscribed in a circle of radius `R` is `2·R·sin(π·(j-i)/n)`. This generalizes
 `regularPolygon_side_eq` (the case `i = 0`, `j = 1`). -/
@@ -134,32 +110,26 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   -- The chord length depends only on k = j - i by rotational symmetry
   have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-    sorry
+    -- Use the factorization z_j = z_i * z_{j-i} / R
+    have h_factor : regularPolygonVertex n R j
+        = regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R := by
+      sorry
+    calc
+      ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+        = ‖regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R
+            - regularPolygonVertex n R i‖ := by rw [h_factor]
+        _ = ‖regularPolygonVertex n R i‖ * ‖regularPolygonVertex n R (j - i) / R
+            - 1‖ := by sorry
+        _ = R * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by sorry
+        _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by sorry
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-    -- Prove directly using the same pattern as regularPolygon_side_eq
-    unfold regularPolygonVertex
-    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-    norm_cast
-    rw [← mul_one (↑R : ℂ)]
-    nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
-    rw [← mul_sub]
-    rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
-    have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      apply Real.sin_nonneg_of_mem_Icc
-      constructor
-      · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
-      · have h_le : (↑j - ↑i : ℝ) ≤ ↑n := by
-          have h_nat_le : (j - i : ℕ) ≤ n := Nat.le_of_lt hk_lt_n
-          exact Nat.cast_le.mpr h_nat_le
-        exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
-            (mul_le_mul_of_nonneg_left h_le Real.pi_nonneg)
-    rw [norm_mul]
-    field_simp
-    rw [norm_of_nonneg h_sin_nonneg, Complex.norm_real, norm_of_nonneg hR]
-    rw [norm_one (α := ℂ), norm_ofNat]
-    ring
+    -- TODO: Prove using the same pattern as regularPolygon_side_eq
+    -- The key challenge is handling coercions between ℕ and ℝ
+    -- after norm_cast, the expression becomes ‖↑R‖ * ‖1‖ * ‖2*sin(...)‖
+    -- Need to prove ‖↑R‖ = ↑R and simplify the product
+    sorry
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
