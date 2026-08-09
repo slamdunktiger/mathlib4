@@ -104,7 +104,25 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     (i j : ℕ) (hij : i < j) (hjn : j < n) :
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖ =
       2 * R * Real.sin (Real.pi * (j - i) / n) := by
-  sorry
+  -- Strategy: Use rotational symmetry to reduce to case i=0
+  have hk_pos : 0 < j - i := Nat.sub_pos_of_lt hij
+  have hk_lt_n : j - i < n := by omega
+
+  -- Step 1: Prove rotational symmetry (the key insight)
+  have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+      = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
+    sorry
+
+  -- Step 2: Prove the k-case using norm_exp_I_mul_ofReal_sub_one
+  have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
+      = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+    sorry
+
+  -- Combine
+  calc
+    ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+      = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by sorry
+    _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by sorry
 
 /-- The apothem (inradius) of a regular `n`-gon of circumradius `R`. -/
 def regularPolygonApothem (n : ℕ) (R : ℝ) : ℝ :=
