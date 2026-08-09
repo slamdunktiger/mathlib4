@@ -104,7 +104,79 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     (i j : ℕ) (hij : i < j) (hjn : j < n) :
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖ =
       2 * R * Real.sin (Real.pi * (j - i) / n) := by
-  sorry
+  have h₁ : j - i < n := by omega
+  have h₂ : 0 < j - i := by omega
+
+  -- Step 1: Factor out rotation
+  have h₃ : regularPolygonVertex n R j
+      = regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R := by
+    unfold regularPolygonVertex
+    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
+    -- Show exp(I*2π/n*j) = exp(I*2π/n*i) * exp(I*2π/n*(j-i))
+    have h₄ : (2 * π / ↑n * ↑j : ℝ)
+        = (2 * π / ↑n * ↑i + 2 * π / ↑n * ↑(j - i) : ℝ) := by
+      have h₅ : ↑j = ↑i + ↑(j - i) := by
+        have h₆ : j = i + (j - i) := by omega
+        norm_cast
+        rw [h₆]
+      calc
+        (2 * π / ↑n * ↑j : ℝ)
+          = 2 * π / ↑n * (↑i + ↑(j - i)) := by rw [h₅]
+        _ = 2 * π / ↑n * ↑i + 2 * π / ↑n * ↑(j - i) := by ring
+    calc
+      regularPolygonVertex n R j
+        = ↑R * Complex.exp (Complex.I * ↑(2 * π / ↑n * ↑j)) := by simp only
+      _ = ↑R * Complex.exp (Complex.I * ↑(2 * π / ↑n * ↑i
+            + 2 * π / ↑n * ↑(j - i))) := by
+          congr
+          <;> simp [h₄]
+      _ = ↑R * (Complex.exp (Complex.I * ↑(2 * π / ↑n * ↑i))
+              * Complex.exp (Complex.I * ↑(2 * π / ↑n * ↑(j - i)))) := by
+          rw [← Complex.exp_add]
+      _ = (↑R * Complex.exp (Complex.I * ↑(2 * π / ↑n * ↑i)))
+          * Complex.exp (Complex.I * ↑(2 * π / ↑n * ↑(j - i))) := by ring
+      _ = (↑R * Complex.exp (Complex.I * ↑(2 * π / ↑n * ↑i)))
+          * (Complex.exp (Complex.I * ↑(2 * π / ↑n * ↑(j - i))) / ↑R * ↑R) := by
+          field_simp [hR]
+          ring_nf
+      _ = regularPolygonVertex n R i * regularPolygonVertex n R (j - i) := by
+          unfold regularPolygonVertex
+          simp only
+          ring_nf
+
+  -- Step 2: Use rotational symmetry to reduce to side length formula
+  calc
+    ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+      = ‖regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R
+          - regularPolygonVertex n R i‖ := by rw [h₃]
+    _ = ‖regularPolygonVertex n R i * (regularPolygonVertex n R (j - i) / R - 1)‖ := by ring
+    _ = ‖regularPolygonVertex n R i‖ * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by
+        rw [Complex.norm_mul]
+    _ = R * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by
+        have h₅ : ‖regularPolygonVertex n R i‖ = R := by
+          simp [regularPolygonVertex, Complex.norm_mul, Complex.norm_exp_I_mul_ofReal,
+            abs_of_nonneg hR]
+        rw [h₅]
+    _ = R * ‖(regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0) / R‖ := by
+        have h₆ : regularPolygonVertex n R (j - i) / R - 1
+            = (regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0) / R := by
+          unfold regularPolygonVertex
+          simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
+          ring_nf
+          field_simp [hR]
+          ring_nf
+        rw [h₆]
+    _ = R * (‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ / R) := by
+        simp [Complex.norm_div]
+        field_simp [hR]
+        ring_nf
+    _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
+        field_simp [hR]
+    _ = regularPolygonSide n R := by
+        apply regularPolygon_side_eq
+        <;> try omega
+        <;> try assumption
+    sorry
 
 /-- The apothem (inradius) of a regular `n`-gon of circumradius `R`. -/
 def regularPolygonApothem (n : ℕ) (R : ℝ) : ℝ :=
