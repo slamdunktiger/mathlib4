@@ -116,8 +116,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       sorry
     calc
       ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-        = ‖regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R - regularPolygonVertex n R i‖ := by rw [h_factor]
-        _ = ‖regularPolygonVertex n R i‖ * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by sorry
+        = ‖regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R
+            - regularPolygonVertex n R i‖ := by rw [h_factor]
+        _ = ‖regularPolygonVertex n R i‖ * ‖regularPolygonVertex n R (j - i) / R
+            - 1‖ := by sorry
         _ = R * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by sorry
         _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by sorry
 
