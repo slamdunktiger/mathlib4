@@ -2,7 +2,6 @@ import Mathlib.Geometry.Euclidean.Basic
 import Mathlib.Analysis.Complex.Isometry
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.NumberTheory.Real.GoldenRatio
-import Mathlib.Analysis.Complex.Norm
 
 /-!
 # Regular polygons
@@ -126,18 +125,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-    -- Use regularPolygon_side_eq with k = j - i
-    have hk : ℕ := j - i
-    have hk_pos' : 0 < hk := hk_pos
-    have hk_lt_n' : hk < n := hk_lt_n
-    have h_side : ‖regularPolygonVertex n R hk - regularPolygonVertex n R 0‖
-        = regularPolygonSide n R := by
-      -- This is exactly regularPolygon_side_eq with k instead of 1
-      -- But regularPolygonSide is defined as 2*R*sin(π/n), not 2*R*sin(π*k/n)
-      -- So we can't directly use regularPolygon_side_eq
-      sorry
-    -- The chord from 0 to k has length 2*R*sin(π*k/n)
-    -- We need to prove this directly
+    -- TODO: Prove using the same pattern as regularPolygon_side_eq
+    -- The key challenge is handling coercions between ℕ and ℝ
+    -- after norm_cast, the expression becomes ‖↑R‖ * ‖1‖ * ‖2*sin(...)‖
+    -- Need to prove ‖↑R‖ = ↑R and simplify the product
     sorry
 
   calc
