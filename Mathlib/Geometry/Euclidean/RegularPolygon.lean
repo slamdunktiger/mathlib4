@@ -111,32 +111,42 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h₃ : regularPolygonVertex n R j
       = regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R := by
     unfold regularPolygonVertex
+    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
     -- Show: exp(I * 2π/n * j) = exp(I * 2π/n * i) * exp(I * 2π/n * (j-i))
     have h₄ : ↑j = ↑i + ↑(j - i) := by
       have h₅ : j = i + (j - i) := by omega
       norm_cast
       rw [h₅]
       ring_nf
+    have h₅ : (2 * Real.pi / ↑n * ↑j : ℝ)
+        = (2 * Real.pi / ↑n * ↑i + 2 * Real.pi / ↑n * ↑(j - i) : ℝ) := by
+      calc
+        (2 * Real.pi / ↑n * ↑j : ℝ)
+          = 2 * Real.pi / ↑n * (↑i + ↑(j - i)) := by rw [h₄]
+        _ = 2 * Real.pi / ↑n * ↑i + 2 * Real.pi / ↑n * ↑(j - i) := by ring_nf
     calc
       regularPolygonVertex n R j
-        = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑j)) := by simp only
-      _ = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * (↑i + ↑(j - i)))) := by
-          rw [h₄]
-      _ = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i)
-            + Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i))) := by
+        = ↑R * Complex.exp (Complex.I * ↑(2 * Real.pi / ↑n * ↑j)) := by simp only
+      _ = ↑R * Complex.exp (Complex.I * ↑(2 * Real.pi / ↑n * ↑i
+            + 2 * Real.pi / ↑n * ↑(j - i))) := by
+          rw [← Complex.exp_add]
           congr
+          <;> norm_cast
+          <;> simp [h₅]
           <;> ring_nf
-      _ = ↑R * (Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i))
-              * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i)))) := by
-          rw [Complex.exp_add]
-      _ = (↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i)))
-          * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i))) := by ring
-      _ = (↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i)))
-          * (Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i))) / ↑R * ↑R) := by
+      _ = ↑R * (Complex.exp (Complex.I * ↑(2 * Real.pi / ↑n * ↑i))
+              * Complex.exp (Complex.I * ↑(2 * Real.pi / ↑n * ↑(j - i)))) := by
+          rw [← Complex.exp_add]
+          <;> simp [hR]
+      _ = (↑R * Complex.exp (Complex.I * ↑(2 * Real.pi / ↑n * ↑i)))
+          * Complex.exp (Complex.I * ↑(2 * Real.pi / ↑n * ↑(j - i))) := by ring
+      _ = (↑R * Complex.exp (Complex.I * ↑(2 * Real.pi / ↑n * ↑i)))
+          * (Complex.exp (Complex.I * ↑(2 * Real.pi / ↑n * ↑(j - i))) / ↑R * ↑R) := by
           field_simp [hR]
           ring_nf
       _ = regularPolygonVertex n R i * regularPolygonVertex n R (j - i) := by
           unfold regularPolygonVertex
+          simp only
           ring_nf
 
   calc
