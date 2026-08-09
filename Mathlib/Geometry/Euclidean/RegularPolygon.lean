@@ -97,7 +97,118 @@ theorem regularPentagon_diagonal_over_side (R : ℝ) (hR : 0 < R) :
   rw [cos_pi_div_five]
   ring
 
+/-- The length of the chord joining two vertices `i < j` of a regular `n`-gon
+inscribed in a circle of radius `R` is `2·R·sin(π·(j-i)/n)`. This generalizes
+`regularPolygon_side_eq` (the case `i = 0`, `j = 1`). -/
+theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
+    (i j : ℕ) (hij : i < j) (hjn : j < n) :
+    ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖ =
+      2 * R * Real.sin (Real.pi * (j - i) / n) := by
+  have h₁ : j - i < n := by omega
+  have h₂ : (0 : ℕ) < j - i := by omega
+
+  -- Use the key identity: vertex_j = vertex_i * vertex_(j-i) / R
+  have h₃ : regularPolygonVertex n R j
+      = regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R := by
+    unfold regularPolygonVertex
+    -- Show: exp(I * 2π/n * j) = exp(I * 2π/n * i) * exp(I * 2π/n * (j-i))
+    have h₄ : ↑j = ↑i + ↑(j - i) := by
+      have h₅ : j = i + (j - i) := by omega
+      norm_cast
+      rw [h₅]
+      ring_nf
+    calc
+      regularPolygonVertex n R j
+        = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑j)) := by simp only
+      _ = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * (↑i + ↑(j - i)))) := by
+          rw [h₄]
+      _ = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i) + Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i))) := by
+          congr
+          ring_nf
+      _ = ↑R * (Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i))
+              * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i)))) := by
+          rw [Complex.exp_add]
+      _ = (↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i)))
+          * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i))) := by ring
+      _ = (↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i)))
+          * (Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i))) / ↑R * ↑R) := by
+          field_simp [hR]
+          ring_nf
+      _ = regularPolygonVertex n R i * regularPolygonVertex n R (j - i) := by
+          unfold regularPolygonVertex
+          ring_nf
+
+  calc
+    ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+      = ‖regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R
+          - regularPolygonVertex n R i‖ := by rw [h₃]
+    _ = ‖regularPolygonVertex n R i * (regularPolygonVertex n R (j - i) / R - 1)‖ := by ring
+    _ = ‖regularPolygonVertex n R i‖ * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by
+        rw [Complex.norm_mul]
+    _ = R * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by
+        have h₅ : ‖regularPolygonVertex n R i‖ = R := by
+          unfold regularPolygonVertex
+          simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal, abs_of_nonneg hR]
+          ring_nf
+        rw [h₅]
+    _ = R * ‖(regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0) / R‖ := by
+        have h₆ : regularPolygonVertex n R (j - i) / R - 1
+            = (regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0) / R := by
+          unfold regularPolygonVertex
+          simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
+          ring_nf
+          field_simp [hR]
+          ring_nf
+        rw [h₆]
+    _ = R * (‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ / R) := by
+        simp [Complex.norm_div]
+        field_simp [hR]
+        ring_nf
+    _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
+        field_simp [hR]
+    _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+        have h₇ : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
+            = 2 * R * Real.sin (Real.pi * ((j - i) - 0) / n) := by
+          apply regularPolygon_side_eq
+          <;> assumption
+        rw [h₇]
+        ring_nf
+
+/-- The apothem (inradius) of a regular `n`-gon of circumradius `R`. -/
+def regularPolygonApothem (n : ℕ) (R : ℝ) : ℝ :=
+  R * Real.cos (Real.pi / n)
+
+/-- The area of a regular `n`-gon of circumradius `R`, as `n` congruent isosceles
+triangles of area `(1/2)·R²·sin(2π/n)`. -/
+def regularPolygonArea (n : ℕ) (R : ℝ) : ℝ :=
+  (↑n / 2) * R ^ 2 * Real.sin (2 * Real.pi / n)
+
+/-- The perimeter of a regular `n`-gon of circumradius `R`. -/
+theorem regularPolygon_perimeter (n : ℕ) (R : ℝ) (_hn : 0 < n) :
+    ↑n * regularPolygonSide n R = 2 * ↑n * R * Real.sin (Real.pi / n) := by
+  rw [regularPolygonSide]
+  ring
+
+/-- The area of a regular `n`-gon equals `(n/2)·side·apothem`, where `side` and
+`apothem` are the side length and inradius. -/
+theorem regularPolygon_area_eq (n : ℕ) (R : ℝ) (_hn : 0 < n) :
+    regularPolygonArea n R = (↑n / 2) * regularPolygonSide n R * regularPolygonApothem n R := by
+  rw [regularPolygonArea, regularPolygonSide, regularPolygonApothem, mul_div_assoc,
+    Real.sin_two_mul (Real.pi / n)]
+  ring
+
+/-- The apothem (inradius) satisfies Pythagoras with the half-side:
+`apothem² + (side/2)² = R²`. -/
+theorem regularPolygon_apothem_sq_add_half_side_sq (n : ℕ) (R : ℝ) (_hn : 0 < n) (_hR : 0 ≤ R) :
+    regularPolygonApothem n R ^ 2 + (regularPolygonSide n R / 2) ^ 2 = R ^ 2 := by
+  rw [regularPolygonApothem, regularPolygonSide]
+  ring_nf
+  have h : R ^ 2 * Real.cos (Real.pi * (↑n)⁻¹) ^ 2 + R ^ 2 * Real.sin (Real.pi * (↑n)⁻¹) ^ 2
+      = R ^ 2 * (Real.sin (Real.pi * (↑n)⁻¹) ^ 2 + Real.cos (Real.pi * (↑n)⁻¹) ^ 2) := by
+    ring
+  rw [h]
+  rw [Real.sin_sq_add_cos_sq]
+  ring
+
 end
-
 end EuclideanGeometry
-
