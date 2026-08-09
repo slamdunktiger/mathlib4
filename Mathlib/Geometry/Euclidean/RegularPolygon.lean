@@ -122,9 +122,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑j)) := by simp only
       _ = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * (↑i + ↑(j - i)))) := by
           rw [h₄]
-      _ = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i) + Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i))) := by
+      _ = ↑R * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i)
+            + Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i))) := by
           congr
-          ring_nf
+          <;> ring_nf
       _ = ↑R * (Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑i))
               * Complex.exp (Complex.I * ↑((2 * Real.pi / ↑n) * ↑(j - i)))) := by
           rw [Complex.exp_add]
