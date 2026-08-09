@@ -124,7 +124,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
     -- TODO: Prove using the same pattern as regularPolygon_side_eq
-    -- with k = j - i instead of 1
+    -- The key challenge is handling coercions between ℕ and ℝ
+    -- after norm_cast, the expression becomes ‖↑R‖ * ‖1‖ * ‖2*sin(...)‖
+    -- Need to prove ‖↑R‖ = ↑R and simplify the product
     sorry
 
   calc
