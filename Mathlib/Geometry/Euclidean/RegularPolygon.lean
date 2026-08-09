@@ -123,7 +123,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-    -- Use the same technique as regularPolygon_side_eq but for k = j - i
+    -- TODO: Prove using the same pattern as regularPolygon_side_eq
+    -- with k = j - i instead of 1
     sorry
 
   calc
