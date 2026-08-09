@@ -116,6 +116,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   -- Step 2: Prove the k-case using norm_exp_I_mul_ofReal_sub_one
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+    -- Direct computation similar to regularPolygon_side_eq
+    unfold regularPolygonVertex
+    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one, sub_zero]
+    -- Use the key identity |exp(I*x) - 1| = 2|sin(x/2)| with x = 2π(j-i)/n
     sorry
 
   -- Combine
