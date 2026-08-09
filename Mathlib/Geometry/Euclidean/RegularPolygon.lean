@@ -104,29 +104,32 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     (i j : ℕ) (hij : i < j) (hjn : j < n) :
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖ =
       2 * R * Real.sin (Real.pi * (j - i) / n) := by
-  -- Strategy: Use rotational symmetry to reduce to case i=0
   have hk_pos : 0 < j - i := Nat.sub_pos_of_lt hij
   have hk_lt_n : j - i < n := by omega
 
-  -- Step 1: Prove rotational symmetry (the key insight)
+  -- The chord length depends only on k = j - i by rotational symmetry
   have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-    sorry
+    -- Use the factorization z_j = z_i * z_{j-i} / R
+    have h_factor : regularPolygonVertex n R j
+        = regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R := by
+      sorry
+    calc
+      ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+        = ‖regularPolygonVertex n R i * regularPolygonVertex n R (j - i) / R - regularPolygonVertex n R i‖ := by rw [h_factor]
+        _ = ‖regularPolygonVertex n R i‖ * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by sorry
+        _ = R * ‖regularPolygonVertex n R (j - i) / R - 1‖ := by sorry
+        _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by sorry
 
-  -- Step 2: Prove the k-case using norm_exp_I_mul_ofReal_sub_one
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-    -- Direct computation similar to regularPolygon_side_eq
-    unfold regularPolygonVertex
-    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one, sub_zero]
-    -- Use the key identity |exp(I*x) - 1| = 2|sin(x/2)| with x = 2π(j-i)/n
+    -- Use the same technique as regularPolygon_side_eq but for k = j - i
     sorry
 
-  -- Combine
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-      = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by sorry
-    _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by sorry
+      = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by rw [h_rot]
+    _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by rw [h_k]
 
 /-- The apothem (inradius) of a regular `n`-gon of circumradius `R`. -/
 def regularPolygonApothem (n : ℕ) (R : ℝ) : ℝ :=
