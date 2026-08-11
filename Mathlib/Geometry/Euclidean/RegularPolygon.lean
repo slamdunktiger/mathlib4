@@ -130,7 +130,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have hk_lt_n : j - i < n := by omega
   set k := j - i with hk_def
 
-  -- Rotational symmetry: multiply by exp(-I*2πi/n) (norm 1) to shift vertex_i to vertex_0
+  -- Rotational symmetry: multiply by exp(-I*2πi/n) (norm 1) to shift vertex_i→vertex_0
   have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
     have h_unit : ‖Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ = 1 := by
@@ -142,27 +142,39 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           rw [← Complex.norm_mul]
           simp [h_unit]
       _ = ‖regularPolygonVertex n R j * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
-            - regularPolygonVertex n R i * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
-          simp [Complex.norm_sub_rev]
+            + -(regularPolygonVertex n R i * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ)))‖ := by
+          -- Expand (a-b)*c = a*c + -(b*c)
+          simp [Complex.sub_mul]
       _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
-            - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-            * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
+            + -(R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                 * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ)))‖ := by
           unfold regularPolygonVertex
           simp [k]
       _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i))
-            - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i - 2 * Real.pi / ↑n * ↑i))‖ := by
-          rw [Complex.exp_add, Complex.exp_add]
+            + -(R * Complex.exp 0)‖ := by
+          -- exp(a)*exp(-b) = exp(a-b), and exp(i)*exp(-i) = exp(0) = 1
+          have h1 : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
+              = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i)) := by
+            rw [Complex.exp_add]
+            <;> ring
+          have h2 : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
+              = Complex.exp 0 := by
+            rw [Complex.exp_add]
+            <;> ring
+          rw [h1, h2]
           <;> ring
       _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
-            - R * Complex.exp 0‖ := by
-          have h1 : (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i : ℝ)
+            - R‖ := by
+          have h3 : (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i : ℝ)
               = 2 * Real.pi / ↑n * (↑j - ↑i) := by
             field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
             <;> ring_nf <;> norm_cast <;> omega
-          have h2 : (2 * Real.pi / ↑n * ↑i - 2 * Real.pi / ↑n * ↑i : ℝ) = 0 := by ring
-          rw [h1, h2]
+          rw [h3]
           <;> simp [Complex.exp_zero]
+          <;> ring
       _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖ := by
           simp [k] <;> ring_nf <;> norm_cast <;> omega
       _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
@@ -180,16 +192,14 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     rw [Nat.cast_sub (le_of_lt hij)]
     rfl
 
+  -- Final chain: lhs = rotated = helper value = desired form
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by rw [h_rot]
     _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-        rw [h_base]
-        -- Use h_cast.symm to rewrite ↑k as ↑j - ↑i
-        have : (Real.pi * ↑k / ↑n : ℝ) = (Real.pi * (↑j - ↑i) / ↑n : ℝ) := by
-          rw [h_cast.symm]
-        simp [this]
+        have h_rewrite : (Real.pi * (k : ℝ) / (n : ℝ) : ℝ) = (Real.pi * (↑j - ↑i) / ↑n : ℝ) := by
+          rw [h_cast]
+        rw [h_rewrite]
 
-end
 end EuclideanGeometry
