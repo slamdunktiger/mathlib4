@@ -133,7 +133,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   -- Cast bridge: ↑j - ↑i = ↑k as reals
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def, Nat.cast_sub (le_of_lt hij)]
-    rfl
+    trivial
 
   -- Helper gives chord-to-zero value
   have h_base : ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
@@ -151,7 +151,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
         = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
               - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-      simp only [Complex.norm_mul]
+      apply Complex.norm_mul
     -- Factor the difference of exponentials
     have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
@@ -167,10 +167,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         = ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
           * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
       rw [h_factor]
-      simp only [Complex.norm_mul]
+      apply Complex.norm_mul
     -- Use |exp(iθi)| = 1
     have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-      simp only [Complex.norm_exp_I_mul_ofReal]
+      apply Complex.norm_exp_I_mul_ofReal
     -- Left side simplifies to R * |exp(iθk) - 1|
     have h_left_final : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
@@ -189,7 +189,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     -- Right side equals R * |exp(iθk) - 1|
     have h_right : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖
         = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-      simp only [Complex.norm_mul]
+      apply Complex.norm_mul
     -- Both equal R * |exp(iθk) - 1|
     calc
       ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
