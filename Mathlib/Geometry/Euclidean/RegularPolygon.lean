@@ -154,15 +154,15 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
             = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-            simp only [Complex.norm_mul]
+            simp [Complex.norm_mul]
         -- Factor the difference of exponentials
         have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
             = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
-          simp only [hk_def]
+          simp [hk_def]
           ring_nf
-          simp only [Complex.exp_add]
+          simp [Complex.exp_add]
           ring
         -- Apply norm_mul
         have h_norm_factor : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -170,10 +170,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             = ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
               * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
           rw [h_factor]
-          simp only [Complex.norm_mul]
+          simp [Complex.norm_mul]
         -- Use |exp(iθi)| = 1
         have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-          simp only [Complex.norm_exp_I_mul_ofReal]
+          simp [Complex.norm_exp_I_mul_ofReal]
         -- Left side simplifies to R * |exp(iθk) - 1|
         have h_left_final : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
@@ -192,7 +192,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         -- Right side also equals R * |exp(iθk) - 1|
         have h_right : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖
             = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-          simp only [Complex.norm_mul]
+          simp [Complex.norm_mul]
         -- Both equal
         calc
           ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
