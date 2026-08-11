@@ -143,37 +143,35 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
-        unfold regularPolygonVertex
-        simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-        have h_norm : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-            - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-            = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-                  - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
+        -- Use rotational symmetry: factor out the common exponential term
+        have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+            = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
+          unfold regularPolygonVertex
+          simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
+          -- |R*e^{iθj} - R*e^{iθi}| = R * |e^{iθj} - e^{iθi}|
+          have h1 : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+              - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
+              = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                    - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
             simp [Complex.norm_mul]
-            <;> simp [hR]
-        rw [h_norm]
-        have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-            - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-            = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-              * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
-          simp [hk_def]
-          <;> ring
-        rw [h_factor]
-        have h_norm_exp : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-            * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1)‖
-            = ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-              * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-            simp [Complex.norm_mul]
-        rw [h_norm_exp]
-        have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-          simp [Complex.norm_exp_I_mul_ofReal]
-        rw [h_exp_norm]
-        have h_k_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖
-            = 2 * Real.sin (Real.pi * ↑k / ↑n) := by
-          simp [Complex.norm_exp_I_mul_ofReal_sub_one]
-          <;> norm_cast
-        rw [h_k_norm]
-        simp [mul_comm]
+          rw [h1]
+          -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{i(θj-θi)} - 1)
+          have h2 : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+              - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+              = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
+            simp [hk_def]
+            <;> ring_nf
+            <;> simp [Complex.exp_add]
+            <;> ring
+          rw [h2]
+          simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
+          <;> simp [hR]
+        exact h_rot
+      _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
+      _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
+          have h_cast_eq : (k : ℝ) = ((↑j - ↑i) : ℝ) := h_cast.symm
+          congr_arg (fun x : ℝ => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast_eq
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
