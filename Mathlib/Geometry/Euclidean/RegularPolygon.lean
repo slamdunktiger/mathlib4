@@ -99,7 +99,7 @@ theorem regularPentagon_diagonal_over_side (R : ℝ) (hR : 0 < R) :
 
 /-- Helper: chord length from vertex 0 to vertex k, outputting `↑(j-i)` form. -/
 lemma regularPolygon_chord_to_zero (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R) (k : ℕ) (hk_pos : 0 < k) (hk_lt_n : k < n) :
-    ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ = 2 * R * Real.sin (Real.pi * k / n) := by
+    ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
   -- Follow the exact pattern from regularPolygon_side_eq
   unfold regularPolygonVertex
   simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
@@ -108,7 +108,7 @@ lemma regularPolygon_chord_to_zero (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ 
   nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
   rw [← mul_sub]
   rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
-  have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * k / n) := by
+  have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
     apply Real.sin_nonneg_of_mem_Icc
     constructor
     · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
@@ -220,7 +220,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             <;> ring_nf
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
-      = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+      = 2 * R * Real.sin (Real.pi * ((j - i) : ℝ) / (n : ℝ)) := by
     exact regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
 
   calc
