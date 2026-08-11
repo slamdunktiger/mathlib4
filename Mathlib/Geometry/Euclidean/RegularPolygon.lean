@@ -179,8 +179,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
               <;> norm_cast
               <;> ring
             simp [this]
-          rw [h_base]
-          rw [h_eq]
+          -- Apply h_eq to the full expression using congr_arg
+          congr_arg (fun x => 2 * R * x) h_eq
 
 end
 end EuclideanGeometry
