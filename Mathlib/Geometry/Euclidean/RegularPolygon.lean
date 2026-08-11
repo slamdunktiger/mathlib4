@@ -147,7 +147,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     -- Both sides equal R * |exp(iθk) - 1|
     unfold regularPolygonVertex
     simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-    -- Cast R to ↑R for consistency
     norm_cast
     -- Show left side = R * |exp(iθk) - 1|
     have h_left : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -183,8 +182,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                   * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
             rw [h_norm_factor]
         _ = R * (1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
-            -- Use the fact that |exp(iθi)| = 1
-            congr_arg (fun x => R * x) (by rw [h_exp_norm])
+            -- Use h_exp_norm to replace the first norm with 1
+            rw [h_exp_norm]
         _ = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by simp
     -- Show right side = R * |exp(iθk) - 1|
     have h_right : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖
