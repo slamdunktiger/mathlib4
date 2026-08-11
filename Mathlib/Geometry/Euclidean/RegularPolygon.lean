@@ -164,8 +164,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       exact Complex.norm_mul _ _
     -- Use |exp(iθi)| = 1
     have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-      simp only [Complex.norm_exp_I_mul_ofReal]
-      trivial
+      exact Complex.norm_exp_I_mul_ofReal _
     -- Left side = R * |exp(iθk) - 1|
     have h_left_final : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
@@ -189,8 +188,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         ring
       rw [h_sub]
       norm_cast
-      simp only [Complex.norm_mul]
-      simp only [norm_of_nonneg hR]
+      exact Complex.norm_mul _ _
+      exact norm_of_nonneg hR
     -- Both equal
     calc
       ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
