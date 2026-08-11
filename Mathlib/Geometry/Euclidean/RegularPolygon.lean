@@ -225,7 +225,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             rw [h_base]
             -- Rewrite the sin argument
             congr!
-            rw [h_cast]
+            rw [show (Real.pi * (↑j - ↑i) / ↑n : ℝ) = Real.pi * ↑(j - i) / ↑n by
+              have h : (↑j - ↑i : ℝ) = ↑(j - i) := by norm_cast
+              rw [h]]
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
