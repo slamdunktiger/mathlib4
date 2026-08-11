@@ -173,7 +173,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       simp only [Complex.norm_mul]
     -- Use |exp(iθi)| = 1
     have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-      simp only [Complex.norm_exp_I_mul_ofReal]
+      exact Complex.norm_exp_I_mul_ofReal _ _
     -- Left side = R * |exp(iθk) - 1|
     have h_left_final : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
@@ -188,7 +188,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             rw [h_norm_factor]
         _ = ↑R * (1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
             simp only [h_exp_norm]
-        _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by simp
+        _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by simpa
     -- Right side = R * |exp(iθk) - 1|
     have h_right : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - ↑R‖
         = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
@@ -197,8 +197,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         ring
       rw [h_sub]
       norm_cast
-      simp only [Complex.norm_mul]
-      simp only [norm_of_nonneg hR]
+      exact Complex.norm_mul _ _
+      exact norm_of_nonneg hR
     -- Both equal
     calc
       ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
