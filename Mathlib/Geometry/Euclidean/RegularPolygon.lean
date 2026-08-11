@@ -152,17 +152,21 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       norm_cast
       simp [Nat.cast_sub h_le]
     have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      -- Prove nonnegativity for the ↑(j-i) form first
+      -- Prove nonnegativity for the ↑(j-i) form
       have h_arg : Real.pi * ↑(j - i) / ↑n = Real.pi * (↑j - ↑i) / ↑n := by
         rw [h_cast]
         <;> ring
-      -- Use the arg equality to transfer the proof
-      rw [h_arg]
-      apply Real.sin_nonneg_of_mem_Icc
-      constructor
-      · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
-      · exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
-          (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n)) Real.pi_nonneg)
+      -- First prove for the original form, then transfer
+      have h_sin_orig : 0 ≤ Real.sin (Real.pi * ↑(j - i) / ↑n) := by
+        apply Real.sin_nonneg_of_mem_Icc
+        constructor
+        · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
+        · exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
+            (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n)) Real.pi_nonneg)
+      -- Use the argument equality to transfer
+      rw [show Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) by
+            { rw [h_arg]; rfl }]
+      exact h_sin_orig
     rw [norm_mul]
     field_simp
     -- Rewrite sin argument to match h_sin_nonneg
