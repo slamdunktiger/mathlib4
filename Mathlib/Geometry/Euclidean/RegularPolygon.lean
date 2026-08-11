@@ -171,18 +171,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
-          rw [h_base.symm]
-          -- Need: ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
-          --   = 2 * R * sin(π*(↑j-↑i)/n)
-          -- We have: ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
-          --   = 2 * R * sin(π*k/n)
-          -- So need: sin(π*k/n) = sin(π*(↑j-↑i)/n)
-          -- Which follows from ↑k = ↑j - ↑i
           have h_eq : Real.sin (Real.pi * ↑k / ↑n)
               = Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-            have : ↑k = ((↑j - ↑i) : ℝ) := h_cast.symm
-            simp [this]
-          rw [h_eq]
+            simp [h_cast.symm]
+          rw [h_base]
+          simp [h_eq]
 
 end
 end EuclideanGeometry
