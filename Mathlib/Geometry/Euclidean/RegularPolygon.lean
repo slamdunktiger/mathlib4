@@ -97,7 +97,7 @@ theorem regularPentagon_diagonal_over_side (R : ℝ) (hR : 0 < R) :
   rw [cos_pi_div_five]
   ring
 
-/-- Helper: chord length from vertex 0 to vertex k. -/
+/-- Helper: chord length from vertex 0 to vertex k, outputting `↑(j-i)` form. -/
 lemma regularPolygon_chord_to_zero (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R) (k : ℕ) (hk_pos : 0 < k) (hk_lt_n : k < n) :
     ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ = 2 * R * Real.sin (Real.pi * k / n) := by
   -- Follow the exact pattern from regularPolygon_side_eq
