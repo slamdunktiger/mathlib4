@@ -137,6 +137,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     unfold regularPolygonVertex
     <;> simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
     <;> norm_cast
+    <;> ring_nf
     rw [← mul_one (↑R : ℂ)]
     nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
     rw [← mul_sub]
