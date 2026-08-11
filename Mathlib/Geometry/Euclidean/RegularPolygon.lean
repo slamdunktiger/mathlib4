@@ -150,8 +150,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
         = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
               - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-      apply norm_mul
-      apply norm_of_nonneg hR
+      norm_cast
+      simp only [Complex.norm_mul]
     -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{iθk} - 1)
     have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
@@ -165,7 +165,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         = ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
           * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
       rw [h_factor]
-      apply norm_mul
+      simp only [Complex.norm_mul]
     -- Use |exp(iθi)| = 1
     have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
       simp only [Complex.norm_exp_I_mul_ofReal]
@@ -193,7 +193,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       rw [h_sub]
       norm_cast
       simp only [Complex.norm_mul]
-      simp only [norm_of_nonneg hR]
     -- Both equal
     calc
       ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
