@@ -148,10 +148,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             rw [← mul_sub]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                      - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-            simp [Complex.norm_mul]
+            rw [Complex.norm_mul]
             <;> simp [hR]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                     * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
+               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
             -- Factor: exp(a) - exp(b) = exp(b) * (exp(a-b) - 1)
             -- where a = I*2πj/n, b = I*2πi/n, a-b = I*2π(j-i)/n
             have h_factor : (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j)) :
@@ -179,16 +179,18 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                 <;> ring
               rw [h_exp_add]
               -- Now: exp(Iθi) * exp(Iθ(j-i)) - exp(Iθi) * 1 = exp(Iθi) * (exp(Iθ(j-i)) - 1)
-              ring
+              rw [← sub_eq_zero]
+              simp only [sub_eq_zero, ← sub_eq_zero, mul_sub_rev, sub_one]
+              <;> ring
+              <;> simp [Complex.exp_sub (show (0 : ℂ) = 0 by norm_num) (by norm_num : (0 : ℂ) ≠ 0)]
+              <;> ring
+              <;> field_simp [Complex.exp_ne_zero]
+              <;> ring
             rw [h_factor]
             -- Now a * (b - 1) where a = exp(iθi), b = exp(iθ(j-i))
             -- ‖a * (b - 1)‖ = ‖a‖ * ‖b - 1‖
             rw [Complex.norm_mul]
-            <;> ring_nf
-      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-               * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
-            -- Associativity of multiplication
-            simp [mul_assoc]
+            <;> simp [Complex.norm_real, hR]
       _ = ‖↑R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
             -- Use |exp(I*θ)| = 1
             have h_exp_unit : ‖(Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) : ℂ)‖ = 1 := by
@@ -206,6 +208,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             have hR_nonneg : 0 ≤ R := hR
             have hR_abs : ‖(↑R : ℂ)‖ = R := by
               simp [Complex.norm_real]
+              <;> linarith
             calc
               ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
                 = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by rw [hR_abs]
@@ -226,7 +229,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                     rw [h_distrib]
       _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
             unfold regularPolygonVertex
-            simp [Nat.cast_zero, Complex.exp_zero, mul_zero, mul_one]
+            simp [Complex.exp_zero, mul_zero, mul_one]
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
