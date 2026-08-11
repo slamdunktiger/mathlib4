@@ -144,8 +144,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           unfold regularPolygonVertex
           simp [Nat.cast_zero, Complex.exp_zero, mul_zero, mul_one]
       _ = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)‖ := by
-          nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
-          rw [← mul_sub]
+          have h_factor : ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R
+              = ↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1) := by
+            ring
+          rw [h_factor]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
           rw [Complex.norm_mul]
       _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
