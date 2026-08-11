@@ -183,3 +183,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             have : ↑k = ((↑j - ↑i) : ℝ) := h_cast.symm
             simp [this]
           rw [h_eq]
+
+end
+end EuclideanGeometry
