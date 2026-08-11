@@ -130,61 +130,12 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have hk_lt_n : j - i < n := by omega
   set k := j - i with hk_def
 
-  -- Rotational symmetry: chord(j,i) = chord(k,0) where k = j - i
-  have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-      = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
-    -- Key: z_j - z_i = z_i * (z_{j-i} / z_i - 1) = z_i * (ζ^{j-i} - 1)
-    -- So |z_j - z_i| = |z_i| * |ζ^{j-i} - 1| = R * |ζ^k - 1| = |z_k - z_0|
-    calc
-      ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-        = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-           - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-            unfold regularPolygonVertex
-            simp [hk_def]
-            <;> ring_nf
-            <;> norm_cast
-            <;> omega
-      _ = ‖R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-                - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)))‖ := by
-            simp [Complex.norm_mul, hR]
-      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-           * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
-            -- Factor: e^{ia} - e^{ib} = e^{ib}(e^{i(a-b)} - 1)
-            simp [hR]
-            simp [Complex.exp_add]
-            <;> ring_nf
-      _ = ‖R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-           * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-            -- |ab| = |a||b| and exp_add for j-i = k
-            simp [Complex.norm_mul]
-            simp [hR]
-            have : (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i : ℝ)
-                = 2 * Real.pi / ↑n * ↑k := by
-              field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
-              <;> ring_nf
-              <;> norm_cast
-              <;> omega
-            simp [this]
-            <;> simp [Complex.norm_exp_I_mul_ofReal]
-            <;> simp [hR]
-      _ = ‖R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-            simp [Complex.norm_exp_I_mul_ofReal]
-            <;> simp [hR]
-      _ = ‖R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1)‖ := by
-            simp [mul_one]
-      _ = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
-            unfold regularPolygonVertex
-            simp [hk_def]
-            <;> ring_nf
-            <;> norm_cast
-            <;> omega
-
   -- Helper gives chord-to-zero value in (k : ℝ) form
   have h_base : ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
     exact regularPolygon_chord_to_zero n R hn hR k hk_pos hk_lt_n
 
-  -- Cast: ↑j - ↑i = ↑(j - i) (as reals)
+  -- Cast bridge: ↑j - ↑i = ↑k as reals
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def]
     rw [Nat.cast_sub (le_of_lt hij)]
@@ -192,17 +143,45 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-      = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by rw [h_rot]
-    _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
-    _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-        rw [h_base]
-        -- Cast bridge: ↑k = ↑j - ↑i in ℝ, use symm to substitute k for j-i
-        have h : (k : ℝ) = (↑j - ↑i : ℝ) := h_cast.symm
-        -- Rewrite inside sin argument
-        have : Real.sin (Real.pi * ↑k / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-          congr!
-          <;> simp [h]
-        simp [this]
+      = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
+        -- Factor: z_j - z_i = z_i * (z_k/z_i - 1), and |z_i| = R
+        unfold regularPolygonVertex
+        simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
+        norm_cast
+        -- |R * e^{iθj} - R * e^{iθi}| = R * |e^{iθj} - e^{iθi}|
+        rw [← mul_one (↑R : ℂ)]
+        nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
+        rw [← mul_sub]
+        rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
+        -- Factor: e^{ia} - e^{ib} = e^{ib}(e^{i(a-b)} - 1)
+        have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+            - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+            = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+              * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
+          calc
+            Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+              = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)
+                  + Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
+                - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
+                congr! <;>
+                  simp [hk_def] <;>
+                  ring_nf <;>
+                  norm_cast <;>
+                  omega
+            _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                * Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
+              - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
+                rw [Complex.exp_add]
+            _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
+                ring
+        rw [h_factor]
+        simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal, hR]
+      _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
+      _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+          rw [h_base]
+          simp [h_cast.symm]
 
 end
 end EuclideanGeometry
