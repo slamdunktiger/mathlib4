@@ -187,8 +187,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     -- Right side = R * |exp(iθk) - 1|
     have h_right : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - ↑R‖
         = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-      apply norm_mul
-      apply norm_of_nonneg hR
+      have h₁ : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - ↑R‖
+          = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1)‖ := by
+        congr_arg
     -- Both equal
     calc
       ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
