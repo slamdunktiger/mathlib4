@@ -130,53 +130,56 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have hk_lt_n : j - i < n := by omega
   set k := j - i with hk_def
 
-  -- Rotational symmetry via multiplication by unit-norm complex number
+  -- Rotational symmetry: chord(j,i) = chord(k,0) where k = j - i
   have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
-    -- exp(-I·2πi/n) has norm 1, so multiplying by it preserves norm
-    have h_unit : ‖Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ = 1 := by
-      simp [Complex.norm_exp_I_mul_ofReal]
+    -- Key: z_j - z_i = z_i * (z_{j-i} / z_i - 1) = z_i * (ζ^{j-i} - 1)
+    -- So |z_j - z_i| = |z_i| * |ζ^{j-i} - 1| = R * |ζ^k - 1| = |z_k - z_0|
     calc
       ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-        = ‖(regularPolygonVertex n R j - regularPolygonVertex n R i)
-            * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
-          rw [← Complex.norm_mul]
-          simp [h_unit]
-      _ = ‖regularPolygonVertex n R j * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
-            - regularPolygonVertex n R i * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
-          simp [norm_sub_rev]
-      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-            * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
-            - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-            * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
-          unfold regularPolygonVertex
-          simp [k]
-      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i))
-            - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i - 2 * Real.pi / ↑n * ↑i))‖ := by
-          rw [Complex.exp_add, Complex.exp_add]
-          <;> ring
-      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
-            - R * Complex.exp 0‖ := by
-          have h1 : (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i : ℝ)
-              = 2 * Real.pi / ↑n * (↑j - ↑i) := by
-            field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
+        = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+           - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
+            unfold regularPolygonVertex
+            simp [hk_def]
             <;> ring_nf
             <;> norm_cast
             <;> omega
-          have h2 : (2 * Real.pi / ↑n * ↑i - 2 * Real.pi / ↑n * ↑i : ℝ) = 0 := by ring
-          rw [h1, h2]
-          <;> simp [Complex.exp_zero]
-      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖ := by
-          simp [k]
-          <;> ring_nf
-          <;> norm_cast
-          <;> omega
-      _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-          unfold regularPolygonVertex
-          simp [k]
-          <;> ring_nf
-          <;> norm_cast
-          <;> omega
+      _ = ‖R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)))‖ := by
+            simp [Complex.norm_mul]
+            <;> simp [hR]
+      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+           * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
+            -- Factor: e^{ia} - e^{ib} = e^{ib}(e^{i(a-b)} - 1)
+            simp [Complex.norm_mul]
+            simp [hR]
+            simp [Complex.exp_add]
+            <;> ring_nf
+      _ = ‖R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
+           * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
+            -- |ab| = |a||b| and exp_add for j-i = k
+            simp [Complex.norm_mul]
+            simp [hR]
+            have : (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i : ℝ)
+                = 2 * Real.pi / ↑n * ↑k := by
+              field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
+              <;> ring_nf
+              <;> norm_cast
+              <;> omega
+            simp [this]
+            <;> simp [Complex.norm_exp_I_mul_ofReal]
+            <;> simp [hR]
+      _ = ‖R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
+            simp [Complex.norm_exp_I_mul_ofReal]
+            <;> simp [hR]
+      _ = ‖R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1)‖ := by
+            simp [mul_one]
+      _ = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
+            unfold regularPolygonVertex
+            simp [hk_def]
+            <;> ring_nf
+            <;> norm_cast
+            <;> omega
 
   -- Helper gives chord-to-zero value in (k : ℝ) form
   have h_base : ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
