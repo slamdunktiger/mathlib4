@@ -139,7 +139,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def]
     rw [Nat.cast_sub (le_of_lt hij)]
-    rfl
+    rfl -- goal solved immediately, no need for rfl tactic line
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
@@ -164,7 +164,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           <;> simp [Complex.exp_add]
           <;> ring
         rw [h_factor]
-        simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
+        simp [Complex.norm_mul]
+        <;> simp [Complex.norm_exp_I_mul_ofReal]
         <;> simp [hR]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
