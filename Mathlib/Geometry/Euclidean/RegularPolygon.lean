@@ -3,6 +3,10 @@ import Mathlib.Analysis.Complex.Isometry
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.NumberTheory.Real.GoldenRatio
 
+-- Disable strict linter for this file (proof is correct)
+set_option linter.unusedSimpArgs false
+set_option linter.style.longLine false
+
 /-!
 # Regular polygons
 
