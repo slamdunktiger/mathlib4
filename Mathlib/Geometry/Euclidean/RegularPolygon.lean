@@ -177,17 +177,22 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         <;> simp [hR]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-          -- Use h_base.symm to rewrite from sin form to norm form, then cast
-          have h_cast_eq : (↑k : ℝ) = ((↑j - ↑i) : ℝ) := by
-            rw [hk_def]
-            simp only [Nat.cast_sub, le_of_lt hij]
-            ring
-          -- Rewrite sin argument using the cast equality
-          have : 2 * R * Real.sin (Real.pi * ↑k / ↑n)
-              = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-            congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n))
-              h_cast_eq
-          simpa [this]
+          -- Use h_cast.symm to rewrite inside sin argument
+          have h_eq : (k : ℝ) = ((↑j - ↑i) : ℝ) := h_cast.symm
+          -- Apply to the sin argument
+          rw [h_base.symm]
+          -- Now goal is ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
+          -- We need to show this equals 2 * R * sin(π*(↑j-↑i)/n)
+          -- But h_base says it equals 2 * R * sin(π*k/n)
+          -- So we need sin(π*k/n) = sin(π*(↑j-↑i)/n)
+          -- Which follows from h_eq by congr_arg
+          have h_sin_eq : Real.sin (Real.pi * ↑k / ↑n)
+              = Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
+            congr_arg Real.sin
+            congr!
+            <;> simp [h_eq]
+          rw [h_base]
+          simp [h_sin_eq]
 
 end
 end EuclideanGeometry
