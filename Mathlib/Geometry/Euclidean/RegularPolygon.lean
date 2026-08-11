@@ -199,7 +199,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                     have : (↑(j - i) : ℝ) ≤ ↑n := by exact_mod_cast Nat.le_of_lt hk_lt_n
                     nlinarith
               have h_arg : (2 * Real.pi / ↑n * ↑(j - i) : ℝ) = 2 * Real.pi * (j - i) / n := by
-                ring
+                ring_nf
               simp only [h_arg]
               rw [Complex.norm_exp_I_mul_ofReal_sub_one]
               have h_sin_pos : 0 ≤ Real.sin (Real.pi * (j - i) / n) := h_sin_nonneg
@@ -226,11 +226,13 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by rw [h_rot]
-    _ = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by exact h_k
-    _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      rw [show (Real.pi * ↑(j - i) / ↑n : ℝ) = Real.pi * (↑j - ↑i) / ↑n by
-        rw [Nat.cast_sub (Nat.le_of_lt hij)]
-      ]
+      _ = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by rw [h_k]
+      _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+        -- Convert ↑(j - i) to ↑j - ↑i using norm_cast
+        have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by
+          norm_cast
+          <;> simp [hij]
+        rw [h_cast]
 
 /-- The apothem (inradius) of a regular `n`-gon of circumradius `R`. -/
 def regularPolygonApothem (n : ℕ) (R : ℝ) : ℝ :=
