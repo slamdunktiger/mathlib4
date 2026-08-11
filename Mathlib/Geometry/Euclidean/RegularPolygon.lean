@@ -147,37 +147,34 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         -- Factor: z_j - z_i = z_i * (z_k/z_i - 1), and |z_i| = R
         unfold regularPolygonVertex
         simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-        norm_cast
-        -- |R * e^{iθj} - R * e^{iθi}| = R * |e^{iθj} - e^{iθi}|
-        rw [← mul_one (↑R : ℂ)]
-        nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
-        rw [← mul_sub]
-        rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
-        -- Factor: e^{ia} - e^{ib} = e^{ib}(e^{i(a-b)} - 1)
+        -- |R*e^{iθj} - R*e^{iθi}| = R * |e^{iθj} - e^{iθi}|
+        rw [Complex.norm_mul]
+        simp [hR]
+        -- |e^{iθj} - e^{iθi}| = |e^{iθi}(e^{i(θj-θi)} - 1)| = |e^{iθi}| * |e^{i(θj-θi)} - 1|
         have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
             = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-              * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
+              * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
           calc
             Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                 - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
               = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)
-                  + Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
+                  + Complex.I * (2 * Real.pi / ↑n * ↑k))
                 - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-                congr! <;>
-                  simp [hk_def] <;>
-                  ring_nf <;>
-                  norm_cast <;>
-                  omega
+                simp [hk_def]
+                <;> ring_nf
+                <;> norm_cast
+                <;> omega
             _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                * Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
+                * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k))
               - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
                 rw [Complex.exp_add]
             _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
+                * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
                 ring
         rw [h_factor]
-        simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal, hR]
+        simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
+        <;> simp [hR]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           rw [h_base]
