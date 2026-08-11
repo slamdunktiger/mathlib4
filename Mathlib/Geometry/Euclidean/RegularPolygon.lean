@@ -207,7 +207,17 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         have h_cast : (↑k : ℝ) = ↑j - ↑i := by
           rw [hk_def]
           norm_cast
-        exact congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast
+          ring
+        -- Apply cast to sin argument
+        have h_sin_cast : Real.sin (Real.pi * (k : ℝ) / ↑n)
+            = Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
+          congr_arg (Real.sin ·)
+          field_simp
+          rw [h_cast.symm]
+          field_simp
+        calc
+          2 * R * Real.sin (Real.pi * (k : ℝ) / ↑n)
+              = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by rw [h_sin_cast]
 
 end
 end EuclideanGeometry
