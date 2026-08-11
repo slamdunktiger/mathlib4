@@ -136,7 +136,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     -- Factor out R and use exp subtraction identity
     unfold regularPolygonVertex
     simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-    norm_cast
+    <;> norm_cast
     rw [← mul_one (↑R : ℂ)]
     nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
     rw [← mul_sub]
@@ -214,7 +214,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def]
     rw [Nat.cast_sub (le_of_lt hij)]
-    rfl
 
   -- Chain: left = sin(k-form) = right = sin((↑j-↑i)-form)
   calc
@@ -224,7 +223,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
         rw [h_right]
         rw [h_cast]
-        simp [hk_def]
 
 end
 
