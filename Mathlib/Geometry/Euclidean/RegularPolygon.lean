@@ -146,8 +146,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
         = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
               - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-      simp only [Complex.norm_mul]
-      <;> simp [hR]
+      simp [Complex.norm_mul, hR]
     -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{iθk} - 1)
     have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
@@ -166,7 +165,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       exact Complex.norm_mul _ _
     -- Use |exp(iθi)| = 1
     have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-      exact Complex.norm_exp_I_mul_ofReal _
+      apply Complex.norm_exp_I_mul_ofReal
     -- Left side = R * |exp(iθk) - 1|
     have h_left_final : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
@@ -189,8 +188,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           = ↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
         ring
       rw [h_sub]
-      simp only [Complex.norm_mul]
-      simp [norm_of_nonneg hR]
+      simp [Complex.norm_mul, norm_of_nonneg hR]
     -- Both equal
     calc
       ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -209,8 +207,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           norm_cast
           rw [Nat.cast_sub (le_of_lt hij)]
         -- Apply cast directly
-        simp only [h_cast]
-        <;> norm_cast
+        simp [h_cast]
 
 end
 end EuclideanGeometry
