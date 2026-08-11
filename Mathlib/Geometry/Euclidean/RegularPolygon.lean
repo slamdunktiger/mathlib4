@@ -143,17 +143,17 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-      = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
+      _ = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
         -- Rotational symmetry: |z_j - z_i| = |z_k - z_0|
         -- Proof: z_j - z_i = z_i * (z_k/z_i - 1), and |z_i| = R, |z_k/z_i - 1| = |z_k - z_0|/R
         unfold regularPolygonVertex
         simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-        -- Factor out R
+        -- Factor out R: |R*z| = R*|z| when R ≥ 0
         have h_fact : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
             = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-            simp [Complex.norm_mul, hR]
+            simp only [Complex.norm_mul]
         rw [h_fact]
         -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{i(θj-θi)} - 1)
         have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -161,13 +161,12 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
           -- θj = θi + θk where θk = 2πk/n
-          simp [hk_def]
-          <;> ring_nf
-          <;> simp [Complex.exp_add]
-          <;> ring
+          simp only [hk_def]
+          ring_nf
+          simp only [Complex.exp_add]
+          ring
         rw [h_factor]
-        simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
-        <;> simp [hR]
+        simp only [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
