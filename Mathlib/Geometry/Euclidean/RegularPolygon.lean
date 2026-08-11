@@ -191,9 +191,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             simp [mul_assoc]
       _ = ‖↑R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
             -- Use |exp(I*θ)| = 1
-            have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-              -- The argument is real: 2πi/n is real
-              simp [Complex.norm_exp_I_mul_ofReal]
+            have h_exp_unit : ‖(Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) : ℂ)‖ = 1 := by
+              rw [Complex.norm_exp_I_mul_ofReal]
             simp [h_exp_unit]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
             simp
@@ -207,7 +206,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             have hR_nonneg : 0 ≤ R := hR
             have hR_abs : ‖(↑R : ℂ)‖ = R := by
               simp [Complex.norm_real]
-              <;> linarith
             calc
               ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
                 = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by rw [hR_abs]
