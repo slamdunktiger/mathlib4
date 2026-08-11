@@ -191,8 +191,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           = ↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
         ring
       rw [h_sub]
-      apply norm_mul
-      apply norm_of_nonneg hR
+      norm_cast
+      apply Complex.norm_mul
     -- Both equal
     calc
       ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
