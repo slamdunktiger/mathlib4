@@ -186,9 +186,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i, so ↑k = ↑j - ↑i in ℝ
-          have h_cast_eq : (k : ℝ) = ↑j - ↑i := by simp [h_cast]
-          -- Rewrite inside sin argument
-          congr_arg (fun x : ℝ => Real.sin (Real.pi * x / ↑n)) h_cast_eq.symm
+          simp [h_cast]
 
 end
 end EuclideanGeometry
