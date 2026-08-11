@@ -187,7 +187,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def]
     rw [Nat.cast_sub (le_of_lt hij)]
-    rfl
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
