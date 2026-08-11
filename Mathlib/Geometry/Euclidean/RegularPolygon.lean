@@ -134,15 +134,18 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   -- The chord length depends only on k = j - i by rotational symmetry
   have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-    -- Key: ‖z_j - z_i‖ = ‖z_i‖ * ‖exp(I*2π(j-i)/n) - 1‖ = R * ‖exp(I*2π(j-i)/n) - 1‖
-    -- And ‖z_{j-i} - z_0‖ = ‖R*exp(I*2π(j-i)/n) - R‖ = R * ‖exp(I*2π(j-i)/n) - 1‖
-    have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-      rw [Complex.norm_exp_I_mul_ofReal]
+    -- Key: factor out R*exp(I*2πi/n) from the difference
+    -- ‖R*exp(I*2πj/n) - R*exp(I*2πi/n)‖ = ‖R*exp(I*2πi/n)‖ * ‖exp(I*2π(j-i)/n) - 1‖
+    -- = R * ‖exp(I*2π(j-i)/n) - 1‖
+    -- = ‖R*exp(I*2π(j-i)/n) - R‖
     calc
       ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
         = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
               - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
             unfold regularPolygonVertex; simp
+      _ = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                  - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)))‖ := by
+            rw [← mul_sub]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                      - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
             rw [Complex.norm_mul]
@@ -174,6 +177,17 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
             rw [Complex.norm_mul]
       _ = ‖↑R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
+            -- Use |exp(I*θ)| = 1
+            have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
+              -- Use the lemma norm_exp_I_mul_ofReal
+              have h1 : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
+                -- The lemma requires the argument to be of form I*x where x is real
+                -- Here we have I * (2πi/n) which is I * (real number)
+                -- So we can apply norm_exp_I_mul_ofReal
+                have h2 : (2 * Real.pi / ↑n * ↑i : ℝ) = 2 * Real.pi / ↑n * ↑i := by rfl
+                simp only [h2]
+                rw [Complex.norm_exp_I_mul_ofReal]
+              exact h1
             simp [h_exp_unit]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
             simp
@@ -190,7 +204,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                     -- Then ‖R * (exp(Iθ) - 1)‖ = ‖R*exp(Iθ) - R‖
                     simp [Complex.norm_mul]
                     <;> ring_nf
-                    <;> simp [h_exp_unit]
             exact h_back
       _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
             unfold regularPolygonVertex
