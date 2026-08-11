@@ -130,99 +130,72 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have hk_lt_n : j - i < n := by omega
   set k := j - i with hk_def
 
-  -- Both sides equal the same sin expression
-  have h_left : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-      = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
-    -- Factor out R and use exp subtraction identity
-    unfold regularPolygonVertex
-    norm_cast
-    rw [← mul_one (↑R : ℂ)]
-    nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
-    rw [← mul_sub]
-    rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
-    -- Factor: exp(a) - exp(b) = exp(b)(exp(a-b) - 1)
-    have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-        - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-        = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-          * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
-      calc
-        Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-            - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-          = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)
-              + Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
-            - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-            congr! <;>
-              simp [hk_def] <;>
-              ring_nf <;>
-              norm_cast <;>
-              omega
-        _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-              * Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
-            - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-            rw [Complex.exp_add]
-        _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-              * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
-            ring
-    rw [h_factor]
-    -- Now ‖R * exp(bi) * (exp(a-b) - 1)‖ = R * ‖exp(bi)‖ * ‖exp(a-b) - 1‖
-    have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
+  -- Rotational symmetry via multiplication by unit-norm complex number
+  have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+      = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
+    -- exp(-I·2πi/n) has norm 1, so multiplying by it preserves norm
+    have h_unit : ‖Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ = 1 := by
       simp [Complex.norm_exp_I_mul_ofReal]
     calc
-      ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-        * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖
-        = ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-          * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
-          rw [Complex.norm_mul]
-      _ = 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-          simp [h_exp_unit, hk_def]
-      _ = ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-          simp
-    -- Now apply norm_exp_I_mul_ofReal_sub_one
-    have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
-      apply Real.sin_nonneg_of_mem_Icc
-      constructor
-      · apply div_pos <;> (try apply Real.pi_pos) <;> assumption
-      · have : (k : ℕ) ≤ n := Nat.le_of_lt hk_lt_n
-        have : (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast this
-        have : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-        have : (0 : ℝ) < Real.pi := Real.pi_pos
-        have : Real.pi * (k : ℝ) / (n : ℝ) ≤ Real.pi := by
-          apply (div_le_iff₀ (by positivity)).mpr
-          nlinarith
-        exact this
-    have h_two_pi : (2 * Real.pi / ↑n * ↑k : ℝ) = 2 * Real.pi * (k : ℝ) / (n : ℝ) := by
-      simp [hk_def]
-      <;> ring_nf
-      <;> field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
-      <;> ring_nf
-    simp only [h_two_pi]
-    rw [Complex.norm_exp_I_mul_ofReal_sub_one]
-    have h_sin_pos : 0 ≤ Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := h_sin_nonneg
-    simp [abs_of_nonneg h_sin_pos, h_sin_pos]
-    <;> ring_nf
-    <;> field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
-    <;> ring_nf
-    <;> simp [hR]
+      ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+        = ‖(regularPolygonVertex n R j - regularPolygonVertex n R i)
+            * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
+          rw [← Complex.norm_mul]
+          simp [h_unit]
+      _ = ‖regularPolygonVertex n R j * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
+            - regularPolygonVertex n R i * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
+          simp [Complex.norm_sub_rev]
+      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+            * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
+            - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+            * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
+          unfold regularPolygonVertex
+          simp [k]
+      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i))
+            - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i - 2 * Real.pi / ↑n * ↑i))‖ := by
+          rw [Complex.exp_add, Complex.exp_add]
+          <;> ring
+      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
+            - R * Complex.exp 0‖ := by
+          have h1 : (2 * Real.pi / ↑n * ↑j - 2 * Real.pi / ↑n * ↑i : ℝ)
+              = 2 * Real.pi / ↑n * (↑j - ↑i) := by
+            field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
+            <;> ring_nf
+            <;> norm_cast
+            <;> omega
+          have h2 : (2 * Real.pi / ↑n * ↑i - 2 * Real.pi / ↑n * ↑i : ℝ) = 0 := by ring
+          rw [h1, h2]
+          <;> simp [Complex.exp_zero]
+      _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖ := by
+          simp [k]
+          <;> ring_nf
+          <;> norm_cast
+          <;> omega
+      _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
+          unfold regularPolygonVertex
+          simp [k]
+          <;> ring_nf
+          <;> norm_cast
+          <;> omega
 
-  -- The helper gives chord-to-zero in (k : ℝ) form
-  have h_right : ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
+  -- Helper gives chord-to-zero value in (k : ℝ) form
+  have h_base : ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
     exact regularPolygon_chord_to_zero n R hn hR k hk_pos hk_lt_n
 
-  -- Cast bridge: (j - i : ℕ) = j - i as real subtraction
+  -- Cast: ↑j - ↑i = ↑(j - i) (as reals)
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def]
     rw [Nat.cast_sub (le_of_lt hij)]
+    rfl
 
-  -- Chain: left = sin(k-form) = right = sin((↑j-↑i)-form)
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-      = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by exact h_left
-    _ = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by rw [h_right]
+      = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by rw [h_rot]
+    _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-        rw [h_right]
+        rw [h_base]
         rw [h_cast]
-
-end
+        rfl
 
 end EuclideanGeometry
