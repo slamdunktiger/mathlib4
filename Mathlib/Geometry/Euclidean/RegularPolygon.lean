@@ -217,4 +217,4 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         rw [h_cast]
         simp [hk_def]
 
-end
+end EuclideanGeometry
