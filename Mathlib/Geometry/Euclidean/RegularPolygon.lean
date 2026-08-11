@@ -134,31 +134,36 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   -- The chord length depends only on k = j - i by rotational symmetry
   have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-    -- Follow the same pattern as regularPolygon_side_eq
-    calc
-      ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-        = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-              - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
+    -- Use the helper lemma structure directly
+    -- First, show both sides equal the same expression
+    have h_left : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+        = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+      -- This is the chord theorem for k = j - i
+      -- But we're proving it, so we can't use it yet.
+      -- Instead, use the same factorization as the side theorem.
+      calc
+        ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+          = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
             unfold regularPolygonVertex; simp
-        _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-                       - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-            -- Factor out R from the norm
-            simp [hR]
-        _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                       * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
+          _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                         - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
+            -- Factor out R using norm_mul
+            simp [Complex.norm_mul]
+            <;> simp [hR]
+          _ = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                      * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
             -- Factor: exp(a) - exp(b) = exp(b) * (exp(a-b) - 1)
             have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                 - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
                 = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
                   * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
-              -- Use exp(a) = exp(b) * exp(a-b)
               calc
                 Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                     - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
                   = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)
                       + Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
                     - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-                      -- exp(a) = exp(b + (a-b))
                       congr!
                       <;> ring
                   _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
@@ -169,46 +174,50 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                         * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
                       ring
             rw [h_factor]
-        _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-                 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
+          _ = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
+                   * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
             -- Use ‖a*b‖ = ‖a‖*‖b‖
             rw [Complex.norm_mul]
-        _ = ‖↑R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
+          _ = R * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
             -- Use |exp(I*θ)| = 1
             have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-              -- The argument is real, so apply norm_exp_I_mul_ofReal
-              have h : (2 * Real.pi / ↑n * ↑i : ℝ) = 2 * Real.pi / ↑n * ↑i := by rfl
-              simp only [h]
-              rw [Complex.norm_exp_I_mul_ofReal]
+              simp [Complex.norm_exp_I_mul_ofReal]
             simp [h_exp_unit]
-        _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
+          _ = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
               simp
-        _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i)))
-                - ↑R‖ := by
-            -- Use ‖R‖ * ‖X‖ = ‖R*X‖ for R ≥ 0
-            have hR_abs : ‖(↑R : ℂ)‖ = R := by simp [Complex.norm_real]; linarith
-            calc
-              ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
-                = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by simp [hR_abs]
-                _ = ‖R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)‖ := by
-                    -- Use ‖R‖ * ‖X‖ = ‖R*X‖
-                    have h_mul : R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
-                        = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)‖ := by
-                      calc
-                        R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
-                          = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by simp [hR_abs]
-                          _ = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)‖ := by
-                              rw [Complex.norm_mul]
-                    exact h_mul
-                _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i)))
-                       - ↑R‖ := by
-                    -- Distribute: R*(exp(Iθ) - 1) = R*exp(Iθ) - R
-                    have h_distrib : (↑R : ℂ) * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)
-                        = ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R := by ring
-                    rw [h_distrib]
+          _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+              -- Apply the norm_exp_I_mul_ofReal_sub_one lemma
+              have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * (j - i) / n) := by
+                apply Real.sin_nonneg_of_mem_Icc
+                constructor
+                · apply div_pos <;> (apply Real.pi_pos; assumption)
+                · have : (j - i : ℕ) < n := hk_lt_n
+                  have : (j - i : ℝ) < ↑n := by exact_mod_cast this
+                  have : 0 < ↑n := by exact_mod_cast hn
+                  have : Real.pi * (j - i) / n ≤ Real.pi := by
+                    apply (div_le_iff₀ (by positivity)).mpr
+                    have : (↑(j - i) : ℝ) ≤ ↑n := by exact_mod_cast Nat.le_of_lt hk_lt_n
+                    nlinarith
+              have h_arg : (2 * Real.pi / ↑n * ↑(j - i) : ℝ) = 2 * Real.pi * (j - i) / n := by
+                ring
+              simp only [h_arg]
+              rw [Complex.norm_exp_I_mul_ofReal_sub_one]
+              have h_sin_pos : 0 ≤ Real.sin (Real.pi * (j - i) / n) := h_sin_nonneg
+              simp [abs_of_nonneg h_sin_pos, h_sin_pos]
+              <;> ring_nf
+              <;> field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
+              <;> ring_nf
+    have h_right : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
+        = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+      -- Use the helper lemma regularPolygon_chord_to_zero
+      exact regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
+    -- Both equal the same thing, so they equal each other
+    calc
+      ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+        = 2 * R * Real.sin (Real.pi * (j - i) / n) := by exact h_left
         _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-              unfold regularPolygonVertex
-              simp [Complex.exp_zero, mul_zero, mul_one]
+            rw [h_right]
+            <;> ring_nf
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
