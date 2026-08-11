@@ -144,7 +144,12 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
     -- The coercion ↑(j-i)/↑n = (j-i)/n in ℝ
     have h_cast : (↑(j - i) / ↑n : ℝ) = ((j - i) : ℝ) / n := by
+      -- Use the fact that ↑(a / b) = ↑a / ↑b when b ≠ 0
+      have h_nat_div : (j - i : ℕ) / n = (j - i) / n := by rfl
+      simp [div_eq_mul_inv, h_nat_div]
       norm_cast
+      <;> field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
+      <;> ring
     -- Rewrite the sin argument
     have h_sin_eq : Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (j - i) / n) := by
       simp [h_cast]
