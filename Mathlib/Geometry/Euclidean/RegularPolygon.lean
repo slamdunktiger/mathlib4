@@ -146,13 +146,13 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         -- Rotational symmetry: |z_j - z_i| = |z_k - z_0|
         -- Proof: z_j - z_i = z_i * (z_k/z_i - 1), and |z_i| = R, |z_k/z_i - 1| = |z_k - z_0|/R
         unfold regularPolygonVertex
-        simp [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
+        simp [mul_zero, Complex.exp_zero, mul_one]
         -- Factor out R
         have h_fact : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
             = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-            simp [Complex.norm_mul, hR]
+            simp [Complex.norm_mul]
         rw [h_fact]
         -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{i(θj-θi)} - 1)
         have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -161,12 +161,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
           -- θj = θi + θk where θk = 2πk/n
           simp [hk_def]
-          <;> ring_nf
-          <;> simp [Complex.exp_add]
-          <;> ring
-        rw [h_factor]
-        simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
-        <;> simp [hR]
+          ring_nf
+          simp [Complex.exp_add]
+          ring
+        simp [Complex.norm_mul]
+        simp [Complex.norm_exp_I_mul_ofReal]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
