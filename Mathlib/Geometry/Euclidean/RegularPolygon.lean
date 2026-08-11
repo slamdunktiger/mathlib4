@@ -198,11 +198,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                     apply (div_le_iff₀ (by positivity)).mpr
                     have : (↑(j - i) : ℝ) ≤ ↑n := by exact_mod_cast Nat.le_of_lt hk_lt_n
                     nlinarith
-              have h_arg : (2 * Real.pi / ↑n * ↑(j - i) : ℝ) = 2 * Real.pi * (j - i) / n := by
+              have h_arg : (2 * Real.pi / ↑n * ↑(j - i) : ℝ) = 2 * Real.pi * ↑(j - i) / ↑n := by
                 ring_nf
               simp only [h_arg]
               rw [Complex.norm_exp_I_mul_ofReal_sub_one]
-              have h_sin_pos : 0 ≤ Real.sin (Real.pi * (j - i) / n) := h_sin_nonneg
+              have h_sin_pos : 0 ≤ Real.sin (Real.pi * ↑(j - i) / ↑n) := h_sin_nonneg
               simp [abs_of_nonneg h_sin_pos, h_sin_pos]
               <;> ring_nf
               <;> field_simp [Nat.cast_ne_zero.mpr (by omega : n ≠ 0)]
