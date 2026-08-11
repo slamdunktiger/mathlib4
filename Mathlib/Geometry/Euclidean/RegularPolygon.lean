@@ -151,22 +151,12 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by
       norm_cast
       simp [Nat.cast_sub h_le]
-    have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      -- Prove nonnegativity for the ↑(j-i) form
-      have h_arg : Real.pi * ↑(j - i) / ↑n = Real.pi * (↑j - ↑i) / ↑n := by
-        rw [h_cast]
-        <;> ring
-      -- First prove for the original form, then transfer
-      have h_sin_orig : 0 ≤ Real.sin (Real.pi * ↑(j - i) / ↑n) := by
-        apply Real.sin_nonneg_of_mem_Icc
-        constructor
-        · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
-        · exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
-            (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n)) Real.pi_nonneg)
-      -- Use the argument equality to transfer
-      rw [show Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) by
-            { rw [h_arg]; rfl }]
-      exact h_sin_orig
+    have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * ↑(j - i) / ↑n) := by
+      apply Real.sin_nonneg_of_mem_Icc
+      constructor
+      · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
+      · exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
+          (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n)) Real.pi_nonneg)
     rw [norm_mul]
     field_simp
     -- Rewrite sin argument to match h_sin_nonneg
@@ -176,18 +166,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     rw [h_sin_arg_eq]
     rw [norm_of_nonneg h_sin_nonneg, Complex.norm_real, norm_of_nonneg hR]
     rw [norm_one (α := ℂ), norm_ofNat]
-    -- Simplify the final expression
-    simp [mul_assoc, mul_comm, mul_left_comm]
-    -- Use norm_cast to handle the remaining coercion
-    have h_final : (2 : ℝ) * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-      have h_cast' : (↑(j - i) : ℝ) = ↑j - ↑i := h_cast
-      have h_arg' : Real.pi * ↑(j - i) / ↑n = Real.pi * (j - i) / n := by
-        rw [h_cast']
-        norm_cast
-        <;> ring
-      rw [h_arg']
-      ring
-    rw [h_final]
+    -- Simplify: R * 2 * sin(...) = 2 * R * sin(...)
+    simp [mul_assoc, mul_comm]
+    ring
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
