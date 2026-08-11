@@ -127,7 +127,7 @@ inscribed in a circle of radius `R` is `2·R·sin(π·(j-i)/n)`. This generalize
 theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     (i j : ℕ) (hij : i < j) (hjn : j < n) :
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖ =
-      2 * R * Real.sin (Real.pi * (j - i) / n) := by
+      2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
   have hk_pos : 0 < j - i := Nat.sub_pos_of_lt hij
   have hk_lt_n : j - i < n := by omega
 
@@ -144,13 +144,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by rw [h_rot]
     _ = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by exact h_k
-    _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-      -- Show that ↑((j - i) / n) = ↑(j - i) / ↑n
-      have h_div : (↑((j - i) / n) : ℝ) = ↑(j - i) / ↑n := by
-        norm_cast
-      -- Use this to rewrite the sin argument
-      simp [show (Real.pi * ↑(j - i) / ↑n : ℝ) = Real.pi * ↑((j - i) / n) by
-              { simp [h_div]; ring }]
+    _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+      have h_cast : (↑(j - i) : ℝ) = (↑j - ↑i : ℝ) := by norm_cast
+      simp [h_cast]
 
 /-- The apothem (inradius) of a regular `n`-gon of circumradius `R`. -/
 def regularPolygonApothem (n : ℕ) (R : ℝ) : ℝ :=
