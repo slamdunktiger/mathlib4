@@ -144,7 +144,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           simp [h_unit]
       _ = ‖regularPolygonVertex n R j * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
             - regularPolygonVertex n R i * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))‖ := by
-          simp [Complex.norm_sub_rev]
+          simp [norm_sub_rev]
       _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             * Complex.exp (-Complex.I * (2 * Real.pi / ↑n * ↑i : ℝ))
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
@@ -195,14 +195,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
         rw [h_base]
-        -- Cast bridge: ↑k = ↑j - ↑i in ℝ
-        -- Use congr_arg to apply the cast inside the sin
-        have h : (↑k : ℝ) = (↑j - ↑i : ℝ) := h_cast.symm
-        -- Apply the cast to the sin argument
-        have : Real.sin (Real.pi * ↑k / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-          congr!
-          <;> simp [h]
-        simp [this]
+        rw [h_cast]
+        rfl
 
-end
 end EuclideanGeometry
