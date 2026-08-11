@@ -143,10 +143,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
-        -- Factor out R, then use rotational symmetry
+        -- Factor out R: |R*z| = R*|z| when R ≥ 0
         unfold regularPolygonVertex
         simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-        -- |R*e^{iθj} - R*e^{iθi}| = R * |e^{iθj} - e^{iθi}|
         have h_norm : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
             = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
