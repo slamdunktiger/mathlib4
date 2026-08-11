@@ -159,22 +159,18 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n)) Real.pi_nonneg)
     rw [norm_mul]
     field_simp
-    -- Use h_sin_nonneg directly - the expression should already match
-    rw [norm_of_nonneg h_sin_nonneg, Complex.norm_real, norm_of_nonneg hR]
-    rw [norm_one (α := ℂ), norm_ofNat]
-    -- Now we have ‖R‖ * 1 * 2 * sin(π*(↑j-↑i)/↑n)
-    -- Simplify norms
-    simp [Complex.norm_real, norm_of_nonneg hR]
-    -- Now we have R * 2 * sin(π*(↑j-↑i)/↑n)
-    -- Use the coercion equality to rewrite the sin argument
+    -- Simplify norms: ‖R‖ = R, ‖1‖ = 1, ‖2‖ = 2
+    simp [Complex.norm_real, norm_of_nonneg hR, norm_ofNat]
+    -- Now we have R * 2 * sin(π*↑(j-i)/↑n)
+    -- Use the coercion equality to rewrite
     have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by
       norm_cast
       simp [Nat.cast_sub h_le]
     have h_sin_arg : Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
       rw [h_cast]
       <;> ring
-    -- Rewrite to match h_sin_nonneg
     rw [h_sin_arg]
+    -- Rearrange: R * 2 * sin(...) = 2 * R * sin(...)
     simp [mul_assoc, mul_comm]
     ring
 
