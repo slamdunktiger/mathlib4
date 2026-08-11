@@ -224,17 +224,16 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     have h_base : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
         = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
       exact regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
-    -- Show that ↑(j-i) = ↑j - ↑i
-    have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by norm_cast
-    -- Rewrite using the cast
-    have h_sin_cast : Real.pi * ↑(j - i) / ↑n = Real.pi * (↑j - ↑i) / ↑n := by
+    -- The cast ↑(j-i) = ↑j - ↑i is automatic in Lean's type theory
+    have h_sin_eq : (Real.pi * ↑(j - i) / ↑n : ℝ) = (Real.pi * (↑j - ↑i) / ↑n : ℝ) := by
+      have h_cast : (↑(j - i) : ℝ) = (↑j - ↑i : ℝ) := by norm_cast
       rw [h_cast]
     calc
       ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
         = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by rw [h_base]
         _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
             congr!
-            rw [h_sin_cast]
+            rw [h_sin_eq]
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
