@@ -204,13 +204,13 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := h_rot
     _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-        -- Use the cast directly
-        have h_cast : (↑k : ℝ) = ↑j - ↑i := by
+        -- Cast k = j - i to reals
+        have h_cast : ↑k = ↑j - ↑i := by
           simp only [hk_def]
           norm_cast
           rw [Nat.cast_sub (le_of_lt hij)]
         -- Apply cast
-        congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast
+        rw [h_cast]
 
 end
 end EuclideanGeometry
