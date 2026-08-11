@@ -138,39 +138,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-    calc
-      ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
-        = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R‖ := by
-          unfold regularPolygonVertex
-          simp [Nat.cast_zero, Complex.exp_zero, mul_zero, mul_one]
-      _ = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)‖ := by
-          have h_factor : ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R
-              = ↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1) := by
-            ring
-          rw [h_factor]
-      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
-          rw [Complex.norm_mul]
-      _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
-          simp [Complex.norm_real, norm_of_nonneg hR]
-      _ = ↑R * ‖2 * Real.sin (Real.pi * ↑(j - i) / ↑n)‖ := by
-          -- Use the identity ‖exp(I*x) - 1‖ = ‖2*sin(x/2)‖
-          have h_arg : (2 * Real.pi / ↑n * ↑(j - i) : ℝ) = 2 * (Real.pi * ↑(j - i) / ↑n) := by ring
-          rw [show ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
-                = ‖2 * Real.sin (Real.pi * ↑(j - i) / ↑n)‖ by
-            { rw [← h_arg]; rw [Complex.norm_exp_I_mul_ofReal_sub_one]; ring }]
-      _ = ↑R * 2 * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
-          have hk_pos' : 0 < (j - i : ℕ) := by simpa using hk_pos
-          have hk_lt_n' : (j - i : ℕ) < n := by simpa using hk_lt_n
-          have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * ↑(j - i) / ↑n) := by
-            apply Real.sin_nonneg_of_mem_Icc
-            constructor
-            · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos')) (Nat.cast_pos.mpr hn))
-            · exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
-                (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n')) Real.pi_nonneg)
-          simp [abs_of_nonneg h_sin_nonneg]
-      _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-          norm_cast
-          simp [mul_assoc, mul_comm, mul_left_comm]
+    -- Use the helper lemma regularPolygon_chord_to_zero
+    exact regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
