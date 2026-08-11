@@ -136,6 +136,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
     sorry
 
+  have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
+      = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
     -- Use the helper lemma regularPolygon_chord_to_zero with k = j - i
     exact regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
 
