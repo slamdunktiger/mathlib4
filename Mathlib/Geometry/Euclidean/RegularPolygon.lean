@@ -207,7 +207,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         have h_cast_rev : ↑j - ↑i = ↑k := by
           simp only [hk_def]
           trivial
-        exact congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast_rev
+        exact congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast_rev.symm
 
 end
 end EuclideanGeometry
