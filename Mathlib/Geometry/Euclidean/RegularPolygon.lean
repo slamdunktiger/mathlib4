@@ -183,22 +183,15 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                 _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
                     * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by ring
         rw [h_factor]
-        simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
-        simp [hR]
+        exact Complex.norm_mul _ _
+        exact Complex.norm_exp_I_mul_ofReal _
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-          -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
+          -- Cast: k = j - i, so ↑k = ↑j - ↑i in ℝ
           have h_cast_eq : (k : ℝ) = ((↑j - ↑i) : ℝ) := by
             simp only [hk_def, Nat.cast_sub (le_of_lt hij)]
             trivial
-          -- Apply cast to the full expression
-          have h_sin_cast : Real.sin (Real.pi * (k : ℝ) / ↑n)
-              = Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-            congr_arg (Real.sin ·)
-            rw [h_cast_eq.symm]
-          calc
-            2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ))
-                = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by rw [h_sin_cast]
+          exact congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast_eq.symm
 
 end
 end EuclideanGeometry
