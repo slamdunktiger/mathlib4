@@ -149,12 +149,18 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                      - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
             rw [Complex.norm_mul]
-      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                     * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
-            -- Use exp(a) - exp(b) = exp(b) * (exp(a-b) - 1)
-            simp [Complex.exp_sub]
+      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
+               * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
+            -- h₁ * (h₂ - h₁) = h₁ * (exp(b)*exp(a-b) - exp(b)*1)
+            --                = h₁ * exp(b) * (exp(a-b) - 1)
+            -- where h₁ = exp(I*2πi/n), a = I*2πj/n, b = I*2πj/n
+            -- so exp(a)/exp(b) = exp(I*2π(j-i)/n)
+            rw [← sub_eq_zero, ← Complex.exp_sub (show (0 : ℝ) = 0 by norm_num) (by norm_num : (0 : ℝ) ≠ 0)]
             <;> ring_nf
-            <;> simp [Complex.exp_ne_zero]
+            <;> simp [Complex.exp_sub, Complex.exp_zero, mul_one, mul_assoc, mul_comm, mul_left_comm]
+            <;> ring_nf
+            <;> field_simp [Complex.exp_ne_zero]
+            <;> ring_nf
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
                * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
             rw [Complex.norm_mul]
