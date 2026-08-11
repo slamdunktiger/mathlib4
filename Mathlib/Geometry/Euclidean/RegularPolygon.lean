@@ -207,11 +207,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         -- Cast k = j - i to reals
         have h_cast : k = j - i := by
           simp only [hk_def]
-          norm_cast
-        have h_cast' : ↑k = ↑j - ↑i := by
-          simpa using h_cast
-        -- Apply cast
-        rw [h_cast']
+        -- Apply cast using norm_cast
+        simp only [h_cast, Nat.cast_sub (le_of_lt hij)]
 
 end
 end EuclideanGeometry
