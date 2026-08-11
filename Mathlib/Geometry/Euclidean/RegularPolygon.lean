@@ -146,15 +146,17 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
         = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
               - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-      norm_cast
-      exact Complex.norm_mul _ _
+      simp only [Complex.norm_mul]
+      <;> simp [hR]
     -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{iθk} - 1)
     have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
         = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
           * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
-      simp only [hk_def]
-      ring
+      rw [hk_def]
+      ring_nf
+      <;> simp [Complex.exp_add]
+      <;> ring_nf
     -- Apply norm_mul
     have h_norm_factor : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
@@ -164,8 +166,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       exact Complex.norm_mul _ _
     -- Use |exp(iθi)| = 1
     have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-      simp only [Complex.norm_exp_I_mul_ofReal]
-      trivial
+      rw [Complex.norm_exp_I_mul_ofReal]
+      simp
     -- Left side = R * |exp(iθk) - 1|
     have h_left_final : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
@@ -188,9 +190,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           = ↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
         ring
       rw [h_sub]
-      norm_cast
       simp only [Complex.norm_mul]
-      simp only [norm_of_nonneg hR]
+      simp [norm_of_nonneg hR]
     -- Both equal
     calc
       ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -208,7 +209,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         have h_cast : ↑k = ↑j - ↑i := by
           simp only [hk_def]
           norm_cast
-          <;> ring
         -- Apply cast to sin argument
         calc
           2 * R * Real.sin (Real.pi * (k : ℝ) / ↑n)
