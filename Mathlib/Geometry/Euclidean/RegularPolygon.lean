@@ -192,6 +192,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         ring
       rw [h_sub]
       norm_cast
+      simp [hR]
       apply Complex.norm_mul
     -- Both equal
     calc
