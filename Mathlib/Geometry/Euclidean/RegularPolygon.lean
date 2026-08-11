@@ -130,11 +130,19 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have hk_lt_n : j - i < n := by omega
   set k := j - i with hk_def
 
-  -- Left side: direct computation via exp factorization
+  -- Both sides equal the same sin expression
   have h_left : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
     unfold regularPolygonVertex
-    rw [← mul_sub]
+    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
+    have h : ‖(↑R : ℂ) * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+           - (↑R : ℂ) * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
+      = ‖(↑R : ℂ)‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
+        simp [Complex.norm_mul]
+    rw [h]
+    simp [hR]
+    rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
     -- Factor: exp(a) - exp(b) = exp(b)(exp(a-b) - 1)
     have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
@@ -146,8 +154,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)
               + Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
             - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-            congr!
-            <;> simp [hk_def] <;> ring_nf <;> norm_cast <;> omega
+            congr! <;>
+              simp [hk_def] <;>
+              ring_nf <;>
+              norm_cast <;>
+              omega
         _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
               * Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
             - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
@@ -156,23 +167,20 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
             ring
     rw [h_factor]
-    -- ‖R * exp(bi) * (exp(Δ) - 1)‖ = |R| * |exp(bi)| * |exp(Δ) - 1|
+    -- Now ‖R * exp(bi) * (exp(a-b) - 1)‖ = R * ‖exp(bi)‖ * ‖exp(a-b) - 1‖
     have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
       simp [Complex.norm_exp_I_mul_ofReal]
     calc
-      ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+      ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
         * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖
-        = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
+        = ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
           * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
           rw [Complex.norm_mul]
-      _ = ‖R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-          * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
-          rw [Complex.norm_mul]
-      _ = R * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-          simp [hR, h_exp_unit, hk_def]
-      _ = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
+      _ = 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
+          simp [h_exp_unit, hk_def]
+      _ = ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
           simp
-    -- Apply norm_exp_I_mul_ofReal_sub_one
+    -- Now apply norm_exp_I_mul_ofReal_sub_one
     have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
       apply Real.sin_nonneg_of_mem_Icc
       constructor
@@ -199,7 +207,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     <;> ring_nf
     <;> simp [hR]
 
-  -- Right side: delegate to helper lemma
+  -- The helper gives chord-to-zero in (k : ℝ) form
   have h_right : ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
     exact regularPolygon_chord_to_zero n R hn hR k hk_pos hk_lt_n
@@ -208,7 +216,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def]
     rw [Nat.cast_sub (le_of_lt hij)]
-    rfl
 
   -- Chain: left = sin(k-form) = right = sin((↑j-↑i)-form)
   calc
@@ -218,6 +225,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
         rw [h_right]
         rw [h_cast]
-        simp [hk_def]
+
+end
 
 end EuclideanGeometry
