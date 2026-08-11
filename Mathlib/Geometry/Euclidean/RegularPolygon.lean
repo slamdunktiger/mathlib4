@@ -204,9 +204,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
         -- Use the cast established earlier
-        have h_cast_rev : (↑j - ↑i : ℝ) = ↑k := by
+        have h_cast_rev : ↑j - ↑i = ↑k := by
           simp only [hk_def]
-          norm_cast
+          trivial
         exact congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast_rev
 
 end
