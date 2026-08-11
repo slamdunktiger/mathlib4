@@ -152,59 +152,76 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
                      * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
             -- Factor: exp(a) - exp(b) = exp(b) * (exp(a-b) - 1)
-            have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-                - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                  * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
-              calc
-                Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-                    - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                  = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)
-                      + Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
-                    - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-                    -- Use exp(a) = exp(b + (a-b))
-                    congr!
+            -- where a = I*2πj/n, b = I*2πi/n, a-b = I*2π(j-i)/n
+            have h_factor : (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j)) :
+                ℂ) - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+              = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) *
+                (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
+              -- exp(a) - exp(b) = exp(b) * (exp(a-b) - 1)
+              -- Proof: exp(a) = exp(b + (a-b)) = exp(b) * exp(a-b)
+              -- So exp(a) - exp(b) = exp(b) * exp(a-b) - exp(b) * 1
+              --                    = exp(b) * (exp(a-b) - 1)
+              have h_exp_add : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j)) =
+                  Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) *
+                  Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) := by
+                -- exp(I*2πj/n) = exp(I*2πi/n) * exp(I*2π(j-i)/n)
+                -- by exp(x+y) = exp(x)*exp(y) with x = I*2πi/n*i, y = I*2π(j-i)/n*(j-i)
+                have hθ : (2 * Real.pi / ↑n : ℝ) = 2 * Real.pi / n := by norm_cast
+                rw [show Complex.I * (2 * Real.pi / ↑n * ↑j : ℂ) =
+                    Complex.I * (2 * Real.pi / ↑n * ↑i : ℂ) +
+                    Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i) : ℂ) by
+                  { rw [← mul_add, mul_comm]; ring_nf
+                    <;> field_simp [← Nat.cast_sub (Nat.le_of_lt hij)]
                     <;> ring
-                  _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                        * Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i)))
-                    - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-                    rw [Complex.exp_add]
-                  _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                        * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1) := by
-                    ring
+                    <;> norm_num }]
+                simp only [Complex.exp_add, mul_comm]
+                <;> ring
+              rw [h_exp_add]
+              -- Now: exp(Iθi) * exp(Iθ(j-i)) - exp(Iθi) * 1 = exp(Iθi) * (exp(Iθ(j-i)) - 1)
+              ring
             rw [h_factor]
+            -- Now a * (b - 1) where a = exp(iθi), b = exp(iθ(j-i))
+            -- ‖a * (b - 1)‖ = ‖a‖ * ‖b - 1‖
+            rw [Complex.norm_mul]
+            <;> ring_nf
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
                * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
             rw [Complex.norm_mul]
       _ = ‖↑R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
             -- Use |exp(I*θ)| = 1
-            have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-              -- Use the lemma norm_exp_I_mul_ofReal
-              have h1 : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-                -- The lemma requires the argument to be of form I*x where x is real
-                -- Here we have I * (2πi/n) which is I * (real number)
-                -- So we can apply norm_exp_I_mul_ofReal
-                have h2 : (2 * Real.pi / ↑n * ↑i : ℝ) = 2 * Real.pi / ↑n * ↑i := by rfl
-                simp only [h2]
-                rw [Complex.norm_exp_I_mul_ofReal]
-              exact h1
+            have h_exp_unit : ‖(Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) : ℂ)‖ = 1 := by
+              rw [Complex.norm_exp_I_mul_ofReal]
             simp [h_exp_unit]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
             simp
       _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i)))
               - ↑R‖ := by
-            -- Factor back: ‖R‖ * ‖exp(Iθ) - 1‖ = ‖R * exp(Iθ) - R‖
-            have h_back : ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
-                = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R‖ := by
-              calc
-                ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
-                  = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := rfl
-                  _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R‖ := by
-                    -- Use ‖a‖ * ‖b‖ = ‖a*b‖ with a = R, b = exp(Iθ) - 1
-                    -- Then ‖R * (exp(Iθ) - 1)‖ = ‖R*exp(Iθ) - R‖
-                    simp [Complex.norm_mul]
+            -- ‖R‖ * ‖exp(Iθ) - 1‖ = ‖R‖ * ‖exp(Iθ) - 1‖ = ‖R * (exp(Iθ) - 1)‖
+            --                          = ‖R*exp(Iθ) - R‖
+            -- Since R ≥ 0, ‖R‖ = R. So we need:
+            -- R * ‖exp(Iθ) - 1‖ = ‖R * (exp(Iθ) - 1)‖
+            --                     = ‖R*exp(Iθ) - R‖
+            have hR_nonneg : 0 ≤ R := hR
+            have hR_abs : ‖(↑R : ℂ)‖ = R := by
+              simp [Complex.norm_real]
+            calc
+              ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
+                = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by rw [hR_abs]
+              _ = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)‖ := by
+                    -- ‖R‖ * ‖X‖ = ‖R * X‖ when R is real and nonnegative
+                    -- Using Complex.norm_mul with (↑R : ℂ) and the bracketed term
+                    rw [Complex.norm_mul, hR_abs]
                     <;> ring_nf
-            exact h_back
+                    <;> simp [Complex.norm_eq_abs]
+                    <;> field_simp [Complex.norm_nonneg]
+                    <;> ring
+              _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i)))
+                     - ↑R‖ := by
+                    -- R * (exp(Iθ) - 1) = R*exp(Iθ) - R
+                    have h_distrib : (↑R : ℂ) * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)
+                        = ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R := by
+                      ring
+                    rw [h_distrib]
       _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
             unfold regularPolygonVertex
             simp [Nat.cast_zero, Complex.exp_zero, mul_zero, mul_one]
