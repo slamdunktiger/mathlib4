@@ -180,7 +180,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
               <;> ring
             simp [this]
           rw [h_base]
-          simp [h_eq]
+          rw [h_eq]
 
 end
 end EuclideanGeometry
