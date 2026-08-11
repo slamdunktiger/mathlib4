@@ -138,10 +138,13 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
               - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
           unfold regularPolygonVertex; simp [k]
+      _ = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)))‖ := by
+          rw [← mul_sub]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                      - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-          simp only [Complex.norm_eq_abs, Complex.abs_ofReal, Complex.norm_mul]
-          <;> simp [hR] <;> ring_nf
+          rw [Complex.norm_mul]
+          <;> simp [hR]
       _ = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
                   * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
           have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
