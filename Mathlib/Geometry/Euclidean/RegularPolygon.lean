@@ -157,11 +157,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       rw [h_cast]
       ring
     rw [h_sin_arg]
-    -- Now we need to convert 2 * R * sin(π * (↑j - ↑i) / ↑n) = 2 * R * sin(π * (j - i) / n)
-    -- Use the coercion equality again
-    have h_final_cast : (↑(j - i) : ℝ) = ↑(j - i) := by rfl
-    simpa [h_sin_arg] using congrArg (· * Real.sin (Real.pi * (↑j - ↑i) / ↑n))
-      (by simp [mul_comm, mul_assoc, hk_pos.ne'])
+    -- Convert to the target form
+    have h_nat_sub : (j - i : ℕ) = Int.subNatNat j i := by simp [Int.subNatNat]
+    norm_cast
+    simp [h_nat_sub]
+    ring
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
