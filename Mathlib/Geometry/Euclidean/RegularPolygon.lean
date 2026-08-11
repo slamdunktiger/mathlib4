@@ -180,15 +180,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal, hR]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+          -- Cast bridge: ↑j - ↑i = ↑k in ℝ
+          have h_cast_symm : (k : ℝ) = (↑j - ↑i : ℝ) := h_cast.symm
+          -- Apply inside sin using simp with the cast
           rw [h_base]
-          -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
-          -- Use norm_cast to bridge the coercion
-          have : (k : ℝ) = (↑j - ↑i : ℝ) := by
-            norm_cast
-            <;> rw [hk_def]
-            <;> norm_cast
-            <;> ring
-          simp [this]
+          simp [h_cast_symm]
 
 end
 end EuclideanGeometry
