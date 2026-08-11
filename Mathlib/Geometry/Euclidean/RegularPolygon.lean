@@ -161,13 +161,24 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     field_simp
     -- Simplify norms: ‖R‖ = R, ‖1‖ = 1, ‖2‖ = 2
     simp [Complex.norm_real, norm_of_nonneg hR]
-    -- Now we have R * 2 * sin(π*↑(j-i)/↑n)
-    -- Use the coercion equality to rewrite (h_cast already exists)
+    -- Now we have R * 2 * |sin(π*↑(j-i)/↑n)|
+    -- Use h_sin_nonneg to remove abs (after rewriting to match)
     have h_sin_arg : Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
       rw [h_cast]
       <;> ring
+    -- Rewrite to use h_sin_nonneg's form
     rw [h_sin_arg]
-    -- Rearrange: R * 2 * sin(...) = 2 * R * sin(...)
+    -- Now we have R * 2 * |sin(π*(↑j-↑i)/↑n)|
+    -- Use abs_of_nonneg to remove abs
+    have h_sin_nonneg' : 0 ≤ Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+      -- Transfer from h_sin_nonneg via h_sin_arg
+      have : Real.sin (Real.pi * (↑j - ↑i) / ↑n) = Real.sin (Real.pi * ↑(j - i) / ↑n) := by
+        rw [show (Real.pi * (↑j - ↑i) / ↑n : ℝ) = Real.pi * ↑(j - i) / ↑n by
+              { rw [show (↑(j - i) : ℝ) = ↑j - ↑i by rw [h_cast]; ring]; ring }]
+      rw [this]
+      exact h_sin_nonneg
+    simp [abs_of_nonneg h_sin_nonneg']
+    -- Now we have R * 2 * sin(...)
     ring
 
   calc
