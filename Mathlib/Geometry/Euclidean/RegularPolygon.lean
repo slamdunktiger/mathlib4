@@ -182,9 +182,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := h_left
         _ = R * (‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
                   * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
-            congr_arg (fun x => R * x) h_norm_factor
+            -- Use the norm_factor equality
+            rw [h_norm_factor]
         _ = R * (1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
-            congr_arg (fun x => R * (1 * x)) h_exp_norm
+            -- Use the exp_norm equality
+            congr_arg (fun x => R * x) h_exp_norm
         _ = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by simp
     -- Show right side = R * |exp(iθk) - 1|
     have h_right : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖
@@ -196,6 +198,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
           = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := h_left_final
       _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖ := by
+          -- Reverse h_right
           rw [h_right]
 
   calc
