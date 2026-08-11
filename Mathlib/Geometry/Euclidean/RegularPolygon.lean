@@ -179,15 +179,14 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       exact h_sin_nonneg
     simp [abs_of_nonneg h_sin_nonneg']
     -- Now we have R * 2 * sin(π*(↑j-↑i)/↑n)
-    -- Need to convert to 2 * R * sin(π*(j-i)/n)
-    -- Use the coercion equality and distributivity
+    -- Use the coercion equality to rewrite
     have h_sin_eq : Real.sin (Real.pi * (↑j - ↑i) / ↑n) = Real.sin (Real.pi * ↑(j - i) / ↑n) := by
       rw [h_cast]
       <;> ring
     rw [h_sin_eq]
     -- Now simplify: R * 2 * sin(...) = 2 * R * sin(...)
-    simpa [mul_assoc, mul_comm, mul_left_comm] using congrArg (· * Real.sin (Real.pi * ↑(j - i) / ↑n))
-      (by simp [mul_comm R 2, hk_pos.ne'])
+    simp [mul_comm R 2, hk_pos.ne']
+    ring_nf
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
