@@ -159,8 +159,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     rw [h_sin_arg]
     -- Convert to the target form
     have h_nat_sub : (j - i : ℕ) = Int.subNatNat j i := by simp [Int.subNatNat]
-    norm_cast
-    simp [h_nat_sub]
+    have h_sin_eq : Real.sin (Real.pi * (j - i) / n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+      rw [show (Real.pi * (j - i) / n : ℝ) = Real.pi * (↑j - ↑i) / ↑n by
+            { simp [h_nat_sub]; norm_cast; ring }]
+    rw [h_sin_eq]
     ring
 
   calc
