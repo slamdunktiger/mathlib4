@@ -146,12 +146,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             <;> omega
       _ = ‖R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                 - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)))‖ := by
-            simp [Complex.norm_mul]
-            <;> simp [hR]
+            simp [Complex.norm_mul, hR]
       _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
            * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
             -- Factor: e^{ia} - e^{ib} = e^{ib}(e^{i(a-b)} - 1)
-            simp [Complex.norm_mul]
             simp [hR]
             simp [Complex.exp_add]
             <;> ring_nf
