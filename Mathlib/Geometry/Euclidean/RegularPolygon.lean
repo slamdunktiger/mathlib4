@@ -158,7 +158,23 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
           * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
       simp only [hk_def]
-      ring
+      have h_add : (2 * Real.pi / ↑n * ↑j : ℂ) = (2 * Real.pi / ↑n * ↑i : ℂ) + (2 * Real.pi / ↑n * ↑k : ℂ) := by
+        simp only [hk_def]
+        ring
+      have h_diff : (2 * Real.pi / ↑n * ↑j : ℂ) - (2 * Real.pi / ↑n * ↑i : ℂ) = (2 * Real.pi / ↑n * ↑k : ℂ) := by
+        simp only [hk_def]
+        ring
+      calc
+        Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+            - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+            = Complex.exp (Complex.I * ((2 * Real.pi / ↑n * ↑i) + (2 * Real.pi / ↑n * ↑k)))
+              - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by rw [h_add]
+            _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k))
+              - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
+                rw [Complex.exp_add]
+            _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by ring
     -- Apply norm_mul
     have h_norm_factor : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
