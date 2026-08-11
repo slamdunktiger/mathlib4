@@ -232,12 +232,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by rw [h_rot]
-      _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by rw [h_k]
-      _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-          -- Convert (j-i)/n to (↑j-↑i)/↑n
-          have h_cast : ((j - i) : ℝ) / n = (↑j - ↑i) / ↑n := by
-            norm_cast
-          rw [h_cast]
+      _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by rw [h_k]
 
 /-- The apothem (inradius) of a regular `n`-gon of circumradius `R`. -/
 def regularPolygonApothem (n : ℕ) (R : ℝ) : ℝ :=
