@@ -133,11 +133,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   -- Both sides equal the same sin expression
   have h_left : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
-    -- Factor out R and use exp subtraction identity
     unfold regularPolygonVertex
-    <;> simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-    <;> norm_cast
-    <;> ring_nf
+    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
+    norm_cast
     rw [← mul_one (↑R : ℂ)]
     nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
     rw [← mul_sub]
