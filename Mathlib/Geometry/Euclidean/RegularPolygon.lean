@@ -146,12 +146,15 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
     rw [← mul_sub]
     rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
+    -- Prove the coercion equality we need
+    have h_le : i ≤ j := Nat.le_of_lt hij
+    have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by
+      norm_cast
+      simp [Nat.cast_sub h_le]
     have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
       apply Real.sin_nonneg_of_mem_Icc
       constructor
-      · have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by { norm_cast; simp [Nat.cast_sub h_le] }
-        rw [← h_cast]
-        exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
+      · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
       · have h_le' : (↑j - ↑i : ℝ) ≤ ↑n := by
           have h_nat_le : (j - i : ℕ) ≤ n := Nat.le_of_lt hk_lt_n
           exact Nat.cast_le.mpr h_nat_le
@@ -161,7 +164,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     field_simp
     -- Rewrite sin argument to match h_sin_nonneg
     have h_sin_arg_eq : Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by { norm_cast; simp [Nat.cast_sub h_le] }
       rw [show (Real.pi * ↑(j - i) / ↑n : ℝ) = Real.pi * (↑j - ↑i) / ↑n by
             { rw [h_cast]; ring }]
     rw [h_sin_arg_eq]
