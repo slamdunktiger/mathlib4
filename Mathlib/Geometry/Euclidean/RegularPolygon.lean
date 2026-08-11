@@ -198,8 +198,12 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
           = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := h_left_final
       _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖ := by
-          -- Reverse h_right
-          rw [h_right]
+          -- Reverse h_right: R * |exp(iθk) - 1| = |R*exp(iθk) - R|
+          have h_rev : R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖
+              = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖ := by
+            -- Use h_right which says the reverse
+            rw [h_right.symm]
+          rw [h_rev]
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
