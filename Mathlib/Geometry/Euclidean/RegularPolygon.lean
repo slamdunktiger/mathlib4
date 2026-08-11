@@ -148,30 +148,21 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         unfold regularPolygonVertex
         simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
         -- |R*e^{iθj} - R*e^{iθi}| = R * |e^{iθj} - e^{iθi}|
-        rw [Complex.norm_mul]
-        simp [hR]
-        -- |e^{iθj} - e^{iθi}| = |e^{iθi}(e^{i(θj-θi)} - 1)| = |e^{iθi}| * |e^{i(θj-θi)} - 1|
+        have h_norm : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+            - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
+            = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                  - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
+            simp [Complex.norm_mul, hR]
+        rw [h_norm]
+        -- |e^{iθj} - e^{iθi}| = |e^{iθi}(e^{i(θj-θi)} - 1)| = |e^{i(θj-θi)} - 1|
         have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
             = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
-          calc
-            Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
-                - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-              = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)
-                  + Complex.I * (2 * Real.pi / ↑n * ↑k))
-                - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-                simp [hk_def]
-                <;> ring_nf
-                <;> norm_cast
-                <;> omega
-            _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k))
-              - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) := by
-                rw [Complex.exp_add]
-            _ = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-                * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
-                ring
+          simp [hk_def]
+          <;> ring_nf
+          <;> simp [Complex.exp_add]
+          <;> ring
         rw [h_factor]
         simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
         <;> simp [hR]
