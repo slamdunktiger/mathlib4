@@ -153,8 +153,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
           simp [Complex.norm_real, norm_of_nonneg hR]
       _ = ↑R * ‖2 * Real.sin (Real.pi * ↑(j - i) / ↑n)‖ := by
-          rw [Complex.norm_exp_I_mul_ofReal_sub_one]
-          <;> ring
+          -- Use the identity ‖exp(I*x) - 1‖ = ‖2*sin(x/2)‖
+          have h_arg : (2 * Real.pi / ↑n * ↑(j - i) : ℝ) = 2 * (Real.pi * ↑(j - i) / ↑n) := by ring
+          rw [show ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖
+                = ‖2 * Real.sin (Real.pi * ↑(j - i) / ↑n)‖ by
+            { rw [← h_arg]; rw [Complex.norm_exp_I_mul_ofReal_sub_one]; ring }]
       _ = ↑R * 2 * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
           have hk_pos' : 0 < (j - i : ℕ) := by simpa using hk_pos
           have hk_lt_n' : (j - i : ℕ) < n := by simpa using hk_lt_n
