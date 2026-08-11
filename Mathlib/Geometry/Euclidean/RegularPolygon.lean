@@ -173,7 +173,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           simp [Complex.norm_exp_I_mul_ofReal_sub_one]
           <;> norm_cast
         rw [h_k_norm]
-        simp [mul_comm, mul_assoc]
+        simp [mul_comm]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
