@@ -196,10 +196,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
         rw [h_base]
         -- Cast bridge: ↑k = ↑j - ↑i in ℝ
-        have h_k_eq : ↑k = (↑j - ↑i : ℝ) := by exact h_cast.symm
-        -- Substitute k with j - i in the expression
-        rw [show Real.pi * ↑k / ↑n = Real.pi * (↑j - ↑i) / ↑n by
-          rw [h_k_eq]; ring]
+        subst h_k_eq
+        -- After substitution, goal is trivial
+        rfl
 
 end
 end EuclideanGeometry
