@@ -149,10 +149,20 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       <;> ring
     -- Use the helper lemma and rewrite
     have h_hk : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
-        = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) :=\n      regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n\n    rw [h_hk]\n    -- Rewrite the sin argument to match the target
+        = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) :=
+      regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
+    rw [h_hk]
+    -- Rewrite the sin argument to match the target
     have h_sin_arg : (Real.pi * ↑(j - i) / ↑n : ℝ) = Real.pi * (↑j - ↑i) / ↑n := by
       rw [h_cast]
-      ring\n    rw [h_sin_arg]\n    -- Now we have 2 * R * sin(π * (↑j - ↑i) / ↑n)\n    -- Need to convert to 2 * R * sin(π * (j - i) / n)\n    -- Use norm_cast to handle the final coercion\n    norm_cast\n    simp [mul_assoc, mul_comm, mul_left_comm]\n    ring
+      ring
+    rw [h_sin_arg]
+    -- Now we have 2 * R * sin(π * (↑j - ↑i) / ↑n)
+    -- Need to convert to 2 * R * sin(π * (j - i) / n)
+    -- Use norm_cast to handle the final coercion
+    norm_cast
+    simp [mul_assoc, mul_comm, mul_left_comm]
+    ring
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
