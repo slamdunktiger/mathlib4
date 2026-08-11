@@ -216,8 +216,16 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
         = 2 * R * Real.sin (Real.pi * (j - i) / n) := by exact h_left
         _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-            rw [h_right]
-            <;> ring_nf
+            -- Use the helper with explicit cast
+            have h_base : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
+                = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
+              exact regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
+            -- Show (j-i)/n = ↑(j-i)/↑n
+            have h_cast : ((j - i) : ℝ) / n = ↑(j - i) / ↑n := by norm_cast
+            rw [h_base]
+            -- Rewrite the sin argument
+            congr!
+            rw [h_cast]
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
