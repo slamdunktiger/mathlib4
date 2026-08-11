@@ -153,6 +153,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n)) Real.pi_nonneg)
     rw [norm_mul]
     field_simp
+    -- Use h_cast to rewrite the sin argument before norm_of_nonneg
+    have h_sin_eq : Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+      rw [show (Real.pi * ↑(j - i) / ↑n : ℝ) = Real.pi * (↑j - ↑i) / ↑n by
+            { rw [h_cast]; ring }]
+    rw [h_sin_eq]
     rw [norm_of_nonneg h_sin_nonneg, Complex.norm_real, norm_of_nonneg hR]
     rw [norm_one (α := ℂ), norm_ofNat]
     -- Now we have R * 2 * sin(π*(↑j-↑i)/↑n), convert to 2*R*sin(...)
