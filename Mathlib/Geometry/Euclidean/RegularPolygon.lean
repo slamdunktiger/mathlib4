@@ -187,8 +187,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
               rw [h_factor]
               simp only [Complex.norm_mul]
           _ = R * (1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
-              -- Use h_exp_norm
-              congr_arg (fun x => R * x) h_exp_norm
+              -- Use h_exp_norm: |exp(iθi)| = 1
+              simp only [h_exp_norm]
           _ = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by simp
           _ = ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖ := by
               -- Reverse h_right
