@@ -138,55 +138,33 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-    -- Prove directly using the same pattern as regularPolygon_side_eq
-    unfold regularPolygonVertex
-    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-    norm_cast
-    rw [← mul_one (↑R : ℂ)]
-    nth_rw 2 [← mul_one (↑R * 1 : ℂ)]
-    rw [← mul_sub]
-    rw [norm_mul, Complex.norm_exp_I_mul_ofReal_sub_one, norm_mul]
-    -- Prove the coercion equality we need
-    have h_le : i ≤ j := Nat.le_of_lt hij
-    have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by
-      norm_cast
-      simp [Nat.cast_sub h_le]
-    have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * ↑(j - i) / ↑n) := by
-      apply Real.sin_nonneg_of_mem_Icc
-      constructor
-      · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos)) (Nat.cast_pos.mpr hn))
-      · exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
-          (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n)) Real.pi_nonneg)
-    rw [norm_mul]
-    field_simp
-    -- Simplify norms: ‖R‖ = R, ‖1‖ = 1, ‖2‖ = 2
-    simp [Complex.norm_real, norm_of_nonneg hR]
-    -- Now we have R * 2 * |sin(π*↑(j-i)/↑n)|
-    -- Use h_sin_nonneg to remove abs (after rewriting to match)
-    have h_sin_arg : Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      rw [h_cast]
-      <;> ring
-    -- Rewrite to use h_sin_nonneg's form
-    rw [h_sin_arg]
-    -- Now we have R * 2 * |sin(π*(↑j-↑i)/↑n)|
-    -- Use abs_of_nonneg to remove abs
-    have h_sin_nonneg' : 0 ≤ Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      -- Transfer from h_sin_nonneg via h_sin_arg
-      have : Real.sin (Real.pi * (↑j - ↑i) / ↑n) = Real.sin (Real.pi * ↑(j - i) / ↑n) := by
-        rw [show (Real.pi * (↑j - ↑i) / ↑n : ℝ) = Real.pi * ↑(j - i) / ↑n by
-              { rw [show (↑(j - i) : ℝ) = ↑j - ↑i by rw [h_cast]; ring]; ring }]
-      rw [this]
-      exact h_sin_nonneg
-    simp [abs_of_nonneg h_sin_nonneg']
-    -- Now we have R * 2 * sin(π*(↑j-↑i)/↑n)
-    -- Use the coercion equality to rewrite
-    have h_sin_eq : Real.sin (Real.pi * (↑j - ↑i) / ↑n) = Real.sin (Real.pi * ↑(j - i) / ↑n) := by
-      rw [h_cast]
-      <;> ring
-    rw [h_sin_eq]
-    -- Now simplify: R * 2 * sin(...) = 2 * R * sin(...)
-    simp [mul_comm R 2, hk_pos.ne']
-    ring_nf
+    calc
+      ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
+        = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R‖ := by
+          unfold regularPolygonVertex
+          simp [Nat.cast_zero, Complex.exp_zero, mul_zero, mul_one]
+      _ = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1)‖ := by
+          rw [← Complex.sub_mul]
+      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
+          rw [Complex.norm_mul]
+      _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
+          simp [Complex.norm_real, norm_of_nonneg hR]
+      _ = ↑R * ‖2 * Real.sin (Real.pi * ↑(j - i) / ↑n)‖ := by
+          rw [Complex.norm_exp_I_mul_ofReal_sub_one]
+          <;> ring
+      _ = ↑R * 2 * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
+          have hk_pos' : 0 < (j - i : ℕ) := by simpa using hk_pos
+          have hk_lt_n' : (j - i : ℕ) < n := by simpa using hk_lt_n
+          have h_sin_nonneg : 0 ≤ Real.sin (Real.pi * ↑(j - i) / ↑n) := by
+            apply Real.sin_nonneg_of_mem_Icc
+            constructor
+            · exact le_of_lt (div_pos (mul_pos Real.pi_pos (Nat.cast_pos.mpr hk_pos')) (Nat.cast_pos.mpr hn))
+            · exact (div_le_iff₀ (Nat.cast_pos.mpr hn)).mpr
+                (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (le_of_lt hk_lt_n')) Real.pi_nonneg)
+          simp [abs_of_nonneg h_sin_nonneg]
+      _ = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+          norm_cast
+          simp [mul_assoc, mul_comm, mul_left_comm]
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
