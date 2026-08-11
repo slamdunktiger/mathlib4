@@ -134,9 +134,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   -- The chord length depends only on k = j - i by rotational symmetry
   have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-    -- Key insight: ‖z_j - z_i‖ = ‖z_{j-i} - z_0‖ by rotational symmetry
-    -- Proof: z_j = z_i * z_{j-i} / R, so z_j - z_i = z_i * (z_{j-i}/R - 1)
-    -- Then ‖z_j - z_i‖ = ‖z_i‖ * ‖z_{j-i}/R - 1‖ = R * ‖z_{j-i} - R‖ / R = ‖z_{j-i} - R‖
+    -- Key: ‖z_j - z_i‖ = ‖z_i‖ * ‖exp(I*2π(j-i)/n) - 1‖ = R * ‖exp(I*2π(j-i)/n) - 1‖
+    -- And ‖z_{j-i} - z_0‖ = ‖R*exp(I*2π(j-i)/n) - R‖ = R * ‖exp(I*2π(j-i)/n) - 1‖
+    have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
+      rw [Complex.norm_exp_I_mul_ofReal]
     calc
       ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
         = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -145,21 +146,25 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = ‖↑R * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)))‖ := by
             rw [← mul_sub]
-      _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
-              * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
+      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+                     - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
+            rw [Complex.norm_mul]
+      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                     * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
             -- Use exp(a) - exp(b) = exp(b) * (exp(a-b) - 1)
             simp [Complex.exp_sub]
             <;> ring_nf
             <;> simp [Complex.exp_ne_zero]
       _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-              * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
+               * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
             rw [Complex.norm_mul]
       _ = ‖↑R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
-            have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
-              rw [Complex.norm_exp_I_mul_ofReal]
             simp [h_exp_unit]
-      _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R‖ := by
-            -- Simplify: ‖R * exp(I*θ)‖ = R, so ‖R * exp(I*θ) - R‖ = R * ‖exp(I*θ) - 1‖
+      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
+            simp
+      _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i)))
+              - ↑R‖ := by
+            -- Factor back: ‖R‖ * ‖exp(Iθ) - 1‖ = ‖R * exp(Iθ) - R‖
             simp [Complex.norm_mul, h_exp_unit]
             <;> field_simp [Complex.norm_nonneg]
             <;> ring_nf
