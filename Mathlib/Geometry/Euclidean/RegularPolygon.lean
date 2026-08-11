@@ -222,12 +222,19 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
     have h_base : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
-        = 2 * R * Real.sin (Real.pi * ((j - i) : ℝ) / (n : ℝ)) := by
+        = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
       exact regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
-    -- Convert (j-i)/n to (↑j-↑i)/↑n
-    have h_cast : ((j - i) : ℝ) / (n : ℝ) = (↑j - ↑i) / ↑n := by
-      norm_cast
-    rw [h_base, h_cast]
+    -- Show that ↑(j-i) = ↑j - ↑i
+    have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by norm_cast
+    -- Rewrite using the cast
+    have h_sin_cast : Real.pi * ↑(j - i) / ↑n = Real.pi * (↑j - ↑i) / ↑n := by
+      rw [h_cast]
+    calc
+      ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
+        = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by rw [h_base]
+        _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+            congr!
+            rw [h_sin_cast]
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
