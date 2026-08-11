@@ -185,10 +185,17 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
           = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                 - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := h1
+      _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
+                * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1)‖ := by
+          -- Apply the factorization
+          congr_arg (fun x => ↑R * ‖x‖) h2
       _ = ↑R * (‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
                 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
-          rw [h1, h2, h3, h4]
-      _ = ↑R * (1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by rw [h4]
+          -- Apply norm_mul
+          congr_arg (fun x => ↑R * x) h3
+      _ = ↑R * (1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
+          -- Apply |exp(iθ)| = 1
+          congr_arg (fun x => ↑R * (1 * x)) h4
       _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by simp
       _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - ↑R‖ := by rw [h5]
         <;> simp [hR]
