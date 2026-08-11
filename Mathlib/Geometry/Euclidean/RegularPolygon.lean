@@ -176,7 +176,18 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     rw [h_sin_arg_eq]
     rw [norm_of_nonneg h_sin_nonneg, Complex.norm_real, norm_of_nonneg hR]
     rw [norm_one (α := ℂ), norm_ofNat]
-    ring
+    -- Simplify the final expression
+    simp [mul_assoc, mul_comm, mul_left_comm]
+    -- Use norm_cast to handle the remaining coercion
+    have h_final : (2 : ℝ) * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
+      have h_cast' : (↑(j - i) : ℝ) = ↑j - ↑i := h_cast
+      have h_arg' : Real.pi * ↑(j - i) / ↑n = Real.pi * (j - i) / n := by
+        rw [h_cast']
+        norm_cast
+        <;> ring
+      rw [h_arg']
+      ring
+    rw [h_final]
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
