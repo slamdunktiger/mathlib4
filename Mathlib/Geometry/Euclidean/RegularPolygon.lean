@@ -134,7 +134,39 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   -- The chord length depends only on k = j - i by rotational symmetry
   have h_rot : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
-    sorry
+    -- Factor out R * exp(I*2πi/n) from the left side
+    -- ‖R*exp(I*2πj/n) - R*exp(I*2πi/n)‖ = ‖R*exp(I*2πi/n) * (exp(I*2π(j-i)/n) - 1)‖
+    -- = ‖R‖ * ‖exp(I*2πi/n)‖ * ‖exp(I*2π(j-i)/n) - 1‖
+    -- = ‖R‖ * 1 * ‖exp(I*2π(j-i)/n) - 1‖
+    -- = ‖R*exp(I*2π(j-i)/n) - R‖
+    calc
+      ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
+        = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j)) - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
+            unfold regularPolygonVertex; simp
+      _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) *
+            (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j)) / Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) - 1)‖ := by
+            field_simp [Complex.norm_nonneg]
+            <;> ring_nf
+            <;> simp [Complex.exp_ne_zero]
+      _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i)) *
+            (Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1)‖ := by
+            simp [Complex.exp_sub]
+            <;> ring_nf
+      _ = ‖↑R‖ * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ *
+            ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * (↑j - ↑i))) - 1‖ := by
+            rw [Complex.norm_mul]
+      _ = ‖↑R‖ * 1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - 1‖ := by
+            have h_exp_unit : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
+              rw [Complex.norm_exp_I_mul_ofReal]
+            simp [h_exp_unit]
+      _ = ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑(j - i))) - ↑R‖ := by
+            -- This equals ‖R*exp(I*2π(j-i)/n) - R‖
+            simp [Complex.norm_mul, h_exp_unit]
+            <;> field_simp [Complex.norm_nonneg]
+            <;> ring_nf
+      _ = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by
+            unfold regularPolygonVertex
+            simp [Nat.cast_zero, Complex.exp_zero, mul_zero, mul_one]
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
