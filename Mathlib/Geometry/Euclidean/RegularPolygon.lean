@@ -193,8 +193,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         ring
       rw [h_sub]
       norm_cast
-      exact Complex.norm_mul _ _
-      exact norm_of_nonneg hR
+      simp only [Complex.norm_mul]
+      simp only [norm_of_nonneg hR]
     -- Both equal
     calc
       ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -208,7 +208,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := h_rot
     _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-        exact congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast
+        exact congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast.symm
 
 end
 end EuclideanGeometry
