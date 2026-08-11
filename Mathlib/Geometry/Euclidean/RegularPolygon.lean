@@ -127,7 +127,7 @@ inscribed in a circle of radius `R` is `2·R·sin(π·(j-i)/n)`. This generalize
 theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     (i j : ℕ) (hij : i < j) (hjn : j < n) :
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖ =
-      2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+      2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by
   have hk_pos : 0 < j - i := Nat.sub_pos_of_lt hij
   have hk_lt_n : j - i < n := by omega
 
@@ -238,7 +238,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖ := by rw [h_rot]
-      _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by rw [h_k]
+      _ = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) := by rw [regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n]
 
 /-- The apothem (inradius) of a regular `n`-gon of circumradius `R`. -/
 def regularPolygonApothem (n : ℕ) (R : ℝ) : ℝ :=
