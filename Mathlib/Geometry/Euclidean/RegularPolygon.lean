@@ -144,21 +144,23 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
-        -- Factor: z_j - z_i = z_i * (z_k/z_i - 1), and |z_i| = R
+        -- Rotational symmetry: |z_j - z_i| = |z_k - z_0|
+        -- Proof: z_j - z_i = z_i * (z_k/z_i - 1), and |z_i| = R, |z_k/z_i - 1| = |z_k - z_0|/R
         unfold regularPolygonVertex
         simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-        -- |R*e^{iθj} - R*e^{iθi}| = R * |e^{iθj} - e^{iθi}|
-        have h_norm : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+        -- Factor out R
+        have h_fact : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
-            = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
+            = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
             simp [Complex.norm_mul, hR]
-        rw [h_norm]
-        -- |e^{iθj} - e^{iθi}| = |e^{iθi}(e^{i(θj-θi)} - 1)| = |e^{i(θj-θi)} - 1|
+        rw [h_fact]
+        -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{i(θj-θi)} - 1)
         have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
             = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
+          -- θj = θi + θk where θk = 2πk/n
           simp [hk_def]
           <;> ring_nf
           <;> simp [Complex.exp_add]
@@ -169,12 +171,15 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
-          have h_cast_eq : ↑k = ((↑j - ↑i) : ℝ) := by
-            simp [hk_def]
-            <;> norm_cast
-            <;> ring
-          -- Rewrite sin argument directly
-          rw [h_cast_eq]
-
-end
-end EuclideanGeometry
+          rw [h_base.symm]
+          -- Need: ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
+          --   = 2 * R * sin(π*(↑j-↑i)/n)
+          -- We have: ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
+          --   = 2 * R * sin(π*k/n)
+          -- So need: sin(π*k/n) = sin(π*(↑j-↑i)/n)
+          -- Which follows from ↑k = ↑j - ↑i
+          have h_eq : Real.sin (Real.pi * ↑k / ↑n)
+              = Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
+            have : ↑k = ((↑j - ↑i) : ℝ) := h_cast.symm
+            simp [this]
+          rw [h_eq]
