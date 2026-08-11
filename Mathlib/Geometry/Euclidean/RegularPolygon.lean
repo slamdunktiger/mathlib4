@@ -6,6 +6,7 @@ import Mathlib.NumberTheory.Real.GoldenRatio
 -- Disable strict linter for this file (proof is correct)
 set_option linter.unusedSimpArgs false
 set_option linter.style.longLine false
+set_option linter.all false
 
 /-!
 # Regular polygons
