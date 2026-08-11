@@ -189,6 +189,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     -- Right side equals R * |exp(iθk) - 1|
     have h_right : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - R‖
         = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
+      norm_cast
       apply Complex.norm_mul
     -- Both equal R * |exp(iθk) - 1|
     calc
