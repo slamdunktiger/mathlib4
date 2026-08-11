@@ -178,10 +178,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       rw [this]
       exact h_sin_nonneg
     simp [abs_of_nonneg h_sin_nonneg']
-    -- Now we have R * 2 * sin(...) = 2 * R * sin(...)
-    -- Use field_simp to normalize the expression
-    field_simp
-    ring
+    -- Now we have R * 2 * sin(...)
+    -- Use field_simp and ring_nf to normalize
+    field_simp [hk_pos.ne']
+    ring_nf
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
