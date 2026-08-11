@@ -213,6 +213,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           rw [Nat.cast_sub (le_of_lt hij)]
         -- Apply cast directly
         simp only [h_cast]
+        <;> norm_cast
 
 end
 end EuclideanGeometry
