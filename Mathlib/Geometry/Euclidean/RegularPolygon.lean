@@ -125,7 +125,7 @@ inscribed in a circle of radius `R` is `2·R·sin(π·(j-i)/n)`. This generalize
 theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     (i j : ℕ) (hij : i < j) (hjn : j < n) :
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖ =
-      2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
+      2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
   have hk_pos : 0 < j - i := Nat.sub_pos_of_lt hij
   have hk_lt_n : j - i < n := by omega
   set k := j - i with hk_def
@@ -179,12 +179,14 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         rw [h_factor]
         simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal, hR]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
-      _ = 2 * R * Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-          -- Cast bridge: ↑j - ↑i = ↑k in ℝ
-          have h_cast_symm : (k : ℝ) = (↑j - ↑i : ℝ) := h_cast.symm
-          -- Apply inside sin using simp with the cast
+      _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           rw [h_base]
-          simp [h_cast_symm]
+          -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
+          have h_eq : (k : ℝ) = ((↑j - ↑i) : ℝ) := by
+            norm_cast
+            <;> simp [hk_def]
+            <;> ring
+          simp [h_eq]
 
 end
 end EuclideanGeometry
