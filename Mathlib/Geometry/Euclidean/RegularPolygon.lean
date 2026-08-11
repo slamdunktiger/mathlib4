@@ -168,6 +168,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     have h_exp_norm : ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ = 1 := by
       rw [Complex.norm_exp_I_mul_ofReal]
       simp
+      <;> norm_num
+      <;> linarith
     -- Left side = R * |exp(iθk) - 1|
     have h_left_final : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
         - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
@@ -207,7 +209,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
     _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
         -- Cast k = j - i to reals
         have h_cast : ↑(j - i) = ↑j - ↑i := by
-          simp only [hk_def]
           norm_cast
           rw [Nat.cast_sub (le_of_lt hij)]
         -- Apply cast directly
