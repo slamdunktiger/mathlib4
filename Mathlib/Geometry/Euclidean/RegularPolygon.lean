@@ -178,9 +178,8 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
                   * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
             rw [h_norm_factor]
         _ = ↑R * (1 * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖) := by
-            exact congr_arg (λ x, ↑R * x) h_exp_norm
-        _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
-            exact mul_one _
+            rw [h_exp_norm]
+        _ = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by simp
     -- Right side = R * |exp(iθk) - 1|
     have h_right : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - ↑R‖
         = ↑R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1‖ := by
@@ -204,10 +203,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := h_rot
     _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-        have h_cast : (↑j - ↑i : ℝ) = ↑k := by
+        have h_cast : ↑k = ↑j - ↑i := by
           simp only [hk_def, Nat.cast_sub (le_of_lt hij)]
-          trivial
-        exact congr_arg (λ x, 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast
+        exact congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast
 
 end
 end EuclideanGeometry
