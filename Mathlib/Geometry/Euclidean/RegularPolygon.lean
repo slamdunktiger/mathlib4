@@ -165,16 +165,14 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             <;> simp [Complex.exp_add]
             <;> ring
           rw [h2]
-          simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
+          simp [Complex.norm_mul]
+        simp [Complex.norm_exp_I_mul_ofReal]
           <;> simp [hR]
         exact h_rot
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
           simp [h_cast.symm]
-      _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
-      _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-          -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
           have h_cast_eq : ↑k = ((↑j - ↑i) : ℝ) := h_cast.symm
           -- Apply cast to the full expression using congr_arg
           exact congr_arg (fun x : ℝ => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast_eq
