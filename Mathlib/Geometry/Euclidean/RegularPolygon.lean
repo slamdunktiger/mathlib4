@@ -134,7 +134,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_left : ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
       = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
     unfold regularPolygonVertex
-    simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
     norm_cast
     have : ‖↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
           - ↑R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
