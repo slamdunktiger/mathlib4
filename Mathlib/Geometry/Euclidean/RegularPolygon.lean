@@ -138,32 +138,21 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
 
   have h_k : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
       = 2 * R * Real.sin (Real.pi * (j - i) / n) := by
-    -- Use the helper lemma regularPolygon_chord_to_zero
-    -- The target has ↑(j - i) but we need to match with ↑j - ↑i
+    -- Use the helper lemma regularPolygon_chord_to_zero with k = j - i
+    have h_k_result : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
+        = 2 * R * Real.sin (Real.pi * (j - i) / n) :=
+      regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
+    -- The coercion ↑(j - i) = ↑j - ↑i needs to be established
+    -- This follows from i < j (which gives i ≤ j)
     have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by
       norm_cast
       simp [Nat.cast_sub (Nat.le_of_lt hij)]
-    -- The sin arguments are equal
-    have h_sin_eq : Real.sin (Real.pi * ↑(j - i) / ↑n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      rw [h_cast]
+    -- Use the coercion to rewrite
+    have h_sin_arg : Real.sin (Real.pi * (j - i) / n) = Real.sin (Real.pi * ↑(j - i) / ↑n) := by
+      simp [h_cast]
       <;> ring
-    -- Use the helper lemma and rewrite
-    have h_hk : ‖regularPolygonVertex n R (j - i) - regularPolygonVertex n R 0‖
-        = 2 * R * Real.sin (Real.pi * ↑(j - i) / ↑n) :=
-      regularPolygon_chord_to_zero n R hn hR (j - i) hk_pos hk_lt_n
-    rw [h_hk]
-    -- Rewrite the sin argument using the coercion equality
-    have h_sin_arg : (Real.pi * ↑(j - i) / ↑n : ℝ) = Real.pi * (↑j - ↑i) / ↑n := by
-      rw [h_cast]
-      ring
-    rw [h_sin_arg]
-    -- Convert to the target form
-    have h_nat_sub : (j - i : ℕ) = Int.subNatNat j i := by simp [Int.subNatNat]
-    have h_sin_eq : Real.sin (Real.pi * (j - i) / n) = Real.sin (Real.pi * (↑j - ↑i) / ↑n) := by
-      rw [show (Real.pi * (j - i) / n : ℝ) = Real.pi * (↑j - ↑i) / ↑n by
-            { simp [h_nat_sub]; norm_cast; ring }]
-    rw [h_sin_eq]
-    ring
+    rw [h_sin_arg] at h_k_result
+    exact h_k_result
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
