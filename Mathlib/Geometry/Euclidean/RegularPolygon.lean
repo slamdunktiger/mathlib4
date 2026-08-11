@@ -148,7 +148,6 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         -- Proof: z_j - z_i = z_i * (z_k/z_i - 1), and |z_i| = R, |z_k/z_i - 1| = |z_k - z_0|/R
         unfold regularPolygonVertex
         simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
-        norm_cast
         -- Factor out R: |R*z| = R*|z| when R ≥ 0
         have h_fact : ‖R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
