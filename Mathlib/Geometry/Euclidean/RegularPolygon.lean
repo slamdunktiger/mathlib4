@@ -179,20 +179,14 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Use h_cast.symm to rewrite inside sin argument
           have h_eq : (k : ℝ) = ((↑j - ↑i) : ℝ) := h_cast.symm
-          -- Apply to the sin argument
-          rw [h_base.symm]
-          -- Now goal is ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
-          -- We need to show this equals 2 * R * sin(π*(↑j-↑i)/n)
-          -- But h_base says it equals 2 * R * sin(π*k/n)
-          -- So we need sin(π*k/n) = sin(π*(↑j-↑i)/n)
-          -- Which follows from h_eq by congr_arg
+          -- Apply cast to sin argument using congr_arg
           have h_sin_eq : Real.sin (Real.pi * ↑k / ↑n)
               = Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-            congr_arg Real.sin
-            congr!
-            <;> simp [h_eq]
-          rw [h_base]
-          simp [h_sin_eq]
+            congr_arg (fun x => Real.sin (Real.pi * x / ↑n))
+              h_eq
+          -- Rewrite the full expression
+          congr_arg (fun x => 2 * R * x)
+            (by simp [h_sin_eq])
 
 end
 end EuclideanGeometry
