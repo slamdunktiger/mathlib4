@@ -204,11 +204,11 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := h_rot
     _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-        -- Cast k = j - i to reals using omega
+        -- Cast k = j - i to reals
         have h_cast : ↑k = ↑j - ↑i := by
           simp only [hk_def]
           norm_cast
-          omega
+          <;> ring
         -- Apply cast to sin argument
         calc
           2 * R * Real.sin (Real.pi * (k : ℝ) / ↑n)
