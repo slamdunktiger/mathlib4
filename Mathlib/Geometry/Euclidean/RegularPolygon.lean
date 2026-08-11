@@ -143,7 +143,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
-      _ = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
+      = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := by
         -- Rotational symmetry: |z_j - z_i| = |z_k - z_0|
         -- Proof: z_j - z_i = z_i * (z_k/z_i - 1), and |z_i| = R, |z_k/z_i - 1| = |z_k - z_0|/R
         unfold regularPolygonVertex
