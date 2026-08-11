@@ -204,13 +204,16 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       = ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ := h_rot
     _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
     _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-        -- Use helper lemma to get the chord formula for k = j - i
-        have h_helper : ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
-            = 2 * R * Real.sin (Real.pi * ↑k / ↑n) := by
-          simpa using regularPolygon_chord_to_zero n R k hk_pos hk_lt_n
-        -- Apply the cast using congr_arg
-        congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n))
-          (by simp only [hk_def]; norm_cast)
+        -- Cast k = j - i to reals
+        have h_cast : ↑k = ↑j - ↑i := by
+          simp only [hk_def]
+          norm_cast
+        -- Apply cast to sin argument
+        calc
+          2 * R * Real.sin (Real.pi * (k : ℝ) / ↑n)
+              = 2 * R * Real.sin (Real.pi * (↑k : ℝ) / ↑n) := by simp
+              _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
+                congr_arg (fun x => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast
 
 end
 end EuclideanGeometry
