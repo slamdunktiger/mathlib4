@@ -177,7 +177,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             simp [hk_def]
             norm_cast
           -- Use the cast to rewrite
-          simp only [h_cast]
+          rw [h_cast]
 
 end
 end EuclideanGeometry
