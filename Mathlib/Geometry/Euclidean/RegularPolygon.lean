@@ -3,8 +3,6 @@ import Mathlib.Analysis.Complex.Isometry
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.NumberTheory.Real.GoldenRatio
 
-set_option linter.all false
-
 /-!
 # Regular polygons
 
@@ -99,11 +97,8 @@ theorem regularPentagon_diagonal_over_side (R : ℝ) (hR : 0 < R) :
   ring
 
 /-- Helper: chord length from vertex 0 to vertex k. -/
-lemma regularPolygon_chord_to_zero
-    (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R) (k : ℕ)
-    (hk_pos : 0 < k) (hk_lt_n : k < n) :
-    ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
-    = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
+lemma regularPolygon_chord_to_zero (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R) (k : ℕ) (hk_pos : 0 < k) (hk_lt_n : k < n) :
+    ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
   unfold regularPolygonVertex
   simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
   norm_cast
@@ -168,15 +163,16 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           rw [hk_def]
           ring
         rw [h_factor]
-        simp only [Complex.norm_mul]
-        <;> simp only [h_exp_norm]
-        <;> ring
+        exact Complex.norm_mul _ _
+        exact norm_of_nonneg hR
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-          -- Use the cast bridge: (↑j - ↑i : ℝ) = (k : ℝ)
-          have h_rev : (k : ℝ) = ↑j - ↑i := by
-            simpa using h_cast.symm
-          simp only [h_rev]
+          -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
+          have h_cast_eq : ↑k = ((↑j - ↑i) : ℝ) := by
+            simp only [hk_def]
+            norm_cast
+          -- Apply cast to the full expression using congrArg
+          exact congrArg (fun x : ℝ => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast_eq
 
 end
 end EuclideanGeometry
