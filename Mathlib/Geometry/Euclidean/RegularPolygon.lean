@@ -169,11 +169,10 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
         exact norm_of_nonneg hR
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-          -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
-          have h_cast : ↑(j - i) = ↑j - ↑i := by
-            norm_cast
-          -- Use the cast to rewrite
-          rw [h_cast]
+          -- Use the cast bridge from earlier
+          have h_cast_rev : (k : ℝ) = ↑j - ↑i := by
+            simpa using h_cast
+          simp only [h_cast_rev]
 
 end
 end EuclideanGeometry
