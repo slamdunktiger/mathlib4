@@ -171,7 +171,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Use the cast bridge from earlier
           have h_cast_rev : (k : ℝ) = ↑j - ↑i := by
-            simpa using h_cast.symm
+            simpa using h_cast
           simp only [h_cast_rev]
 
 end
