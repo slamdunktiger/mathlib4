@@ -163,19 +163,17 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           -- θj = θi + θk where θk = 2πk/n
           simp only [hk_def]
           <;> ring_nf
-          <;> simp only [Complex.exp_add]
           <;> ring
         rw [h_factor]
-        simp only [Complex.norm_mul]
-        <;> simp only [norm_of_nonneg hR]
+        exact Complex.norm_mul _ _
+        exact norm_of_nonneg hR
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
           have h_cast : ↑(j - i) = ↑j - ↑i := by
-            simp only [hk_def]
             norm_cast
           -- Use the cast to rewrite
-          simp only [h_cast]
+          rw [h_cast]
 
 end
 end EuclideanGeometry
