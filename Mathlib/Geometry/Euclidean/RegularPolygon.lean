@@ -139,6 +139,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def]
     rw [Nat.cast_sub (le_of_lt hij)]
+    rfl
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
@@ -152,7 +153,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
             = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-            exact Complex.norm_mul _ _
+            simp [Complex.norm_mul, hR]
         rw [h_fact]
         -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{i(θj-θi)} - 1)
         have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -160,17 +161,22 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
           -- θj = θi + θk where θk = 2πk/n
-          rw [hk_def]
-          ring
+          simp [hk_def]
+          <;> ring_nf
+          <;> simp [Complex.exp_add]
+          <;> ring
         rw [h_factor]
-        exact Complex.norm_mul _ _
-        exact norm_of_nonneg hR
+        simp [Complex.norm_mul, Complex.norm_exp_I_mul_ofReal]
+        <;> simp [hR]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
-          -- Use the cast bridge from earlier
-          have h_rev : (k : ℝ) = ↑j - ↑i := by
-            simpa using h_cast.symm
-          simp only [h_rev]
+          -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
+          have h_cast_eq : ↑k = ((↑j - ↑i) : ℝ) := by
+            simp [hk_def]
+            <;> norm_cast
+            <;> ring
+          -- Apply cast to the full expression using congrArg
+          exact congrArg (fun x : ℝ => 2 * R * Real.sin (Real.pi * x / ↑n)) h_cast_eq
 
 end
 end EuclideanGeometry
