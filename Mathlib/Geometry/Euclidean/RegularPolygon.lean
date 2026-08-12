@@ -3,8 +3,6 @@ import Mathlib.Analysis.Complex.Isometry
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.NumberTheory.Real.GoldenRatio
 
-set_option linter.all false
-
 /-!
 # Regular polygons
 
@@ -99,11 +97,8 @@ theorem regularPentagon_diagonal_over_side (R : ℝ) (hR : 0 < R) :
   ring
 
 /-- Helper: chord length from vertex 0 to vertex k. -/
-lemma regularPolygon_chord_to_zero
-    (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R) (k : ℕ)
-    (hk_pos : 0 < k) (hk_lt_n : k < n) :
-    ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖
-    = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
+lemma regularPolygon_chord_to_zero (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R) (k : ℕ) (hk_pos : 0 < k) (hk_lt_n : k < n) :
+    ‖regularPolygonVertex n R k - regularPolygonVertex n R 0‖ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by
   unfold regularPolygonVertex
   simp only [Nat.cast_zero, mul_zero, Complex.exp_zero, mul_one]
   norm_cast
@@ -144,6 +139,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
   have h_cast : (↑j - ↑i : ℝ) = (k : ℝ) := by
     rw [hk_def]
     rw [Nat.cast_sub (le_of_lt hij)]
+    rfl
 
   calc
     ‖regularPolygonVertex n R j - regularPolygonVertex n R i‖
@@ -157,7 +153,7 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             - R * Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖
             = R * ‖Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
                   - Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))‖ := by
-            exact Complex.norm_mul _ _
+            simp only [Complex.norm_mul]
         rw [h_fact]
         -- Factor: e^{iθj} - e^{iθi} = e^{iθi}(e^{i(θj-θi)} - 1)
         have h_factor : Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑j))
@@ -165,18 +161,21 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
             = Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑i))
               * (Complex.exp (Complex.I * (2 * Real.pi / ↑n * ↑k)) - 1) := by
           -- θj = θi + θk where θk = 2πk/n
-          rw [hk_def]
-          ring
+          simp only [hk_def]
+          <;> ring_nf
+          <;> simp only [Complex.exp_add]
+          <;> ring
         rw [h_factor]
-        exact Complex.norm_mul _ _
-        exact norm_of_nonneg hR
+        simp only [Complex.norm_mul]
+        <;> simp only [norm_of_nonneg hR]
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Cast: k = j - i in ℕ, so ↑k = ↑j - ↑i in ℝ
-          have h_cast : (↑(j - i) : ℝ) = ↑j - ↑i := by
-            simp only [Nat.cast_sub (le_of_lt hij)]
+          have h_cast : ↑(j - i) = ↑j - ↑i := by
+            simp only [hk_def]
+            norm_cast
           -- Use the cast to rewrite
-          rw [h_cast]
+          simp only [h_cast]
 
 end
 end EuclideanGeometry
