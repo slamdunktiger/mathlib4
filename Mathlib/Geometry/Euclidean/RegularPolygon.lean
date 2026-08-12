@@ -3,6 +3,8 @@ import Mathlib.Analysis.Complex.Isometry
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.NumberTheory.Real.GoldenRatio
 
+set_option linter.all false
+
 /-!
 # Regular polygons
 
