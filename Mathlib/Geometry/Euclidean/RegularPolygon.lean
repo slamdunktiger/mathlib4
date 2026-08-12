@@ -168,8 +168,9 @@ theorem regularPolygon_chord_eq (n : ℕ) (R : ℝ) (hn : 0 < n) (hR : 0 ≤ R)
           rw [hk_def]
           ring
         rw [h_factor]
-        exact Complex.norm_mul _ _
-        exact norm_of_nonneg hR
+        simp only [Complex.norm_mul]
+        <;> simp only [h_exp_norm]
+        <;> ring
       _ = 2 * R * Real.sin (Real.pi * (k : ℝ) / (n : ℝ)) := by rw [h_base]
       _ = 2 * R * Real.sin (Real.pi * ((↑j - ↑i) : ℝ) / ↑n) := by
           -- Use the cast bridge: (↑j - ↑i : ℝ) = (k : ℝ)
